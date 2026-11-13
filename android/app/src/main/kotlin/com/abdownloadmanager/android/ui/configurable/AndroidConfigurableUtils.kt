@@ -167,11 +167,16 @@ fun <T> TitleAndDescription(
 }
 
 @Composable
-fun NextIcon() {
+fun NextIcon(
+    enabled: Boolean = true,
+) {
     MyIcon(
         MyIcons.next,
         null,
         Modifier
+            .ifThen(!enabled) {
+                alpha(0.5f)
+            }
             .size(16.dp)
             .autoMirror()
     )

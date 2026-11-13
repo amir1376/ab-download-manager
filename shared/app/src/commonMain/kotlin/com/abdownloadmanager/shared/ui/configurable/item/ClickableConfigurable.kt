@@ -6,10 +6,10 @@ import ir.amirab.util.compose.StringSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-class NavigatableConfigurable(
+class ClickableConfigurable(
     title: StringSource,
     description: StringSource,
-    val onRequestNavigate: () -> Unit,
+    val onClick: () -> Unit,
     enabled: StateFlow<Boolean> = DefaultEnabledValue,
     visible: StateFlow<Boolean> = DefaultVisibleValue,
 ) : Configurable<Unit>(

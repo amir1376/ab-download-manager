@@ -1,11 +1,14 @@
 package com.abdownloadmanager.desktop.utils
 
+import com.abdownloadmanager.shared.util.extractors.linkextractor.AppDeepLink
 import ir.amirab.util.platform.Platform
 import ir.amirab.util.platform.isLinux
 import java.io.File
 
 object DesktopEntryCreator {
-    fun createLinuxDesktopEntry() {
+    fun createLinuxDesktopEntry(
+        linuxSupportsDeepLink: Boolean = true,
+    ) {
         if (!Platform.isLinux()) {
             return
         }
@@ -17,11 +20,16 @@ object DesktopEntryCreator {
                 execFile = requireNotNull(AppInfo.mainExeFile) {
                     "Exe file not known"
                 },
-                startupWMClass = "com-abdownloadmanager-desktop-AppKt"
+                startupWMClass = "com-abdownloadmanager-desktop-AppKt",
+                supportsDeepLink = linuxSupportsDeepLink,
             )
         }.onFailure {
             it.printStackTrace()
         }
+    }
+
+    fun linuxDesktopEntryExists(): Boolean {
+        return Platform.isLinux() && LinuxDesktopEntryCreator.desktopEntryFile().isFile
     }
 }
 
@@ -33,6 +41,7 @@ private object LinuxDesktopEntryCreator {
         comment: String,
         desktopEntryFilename: String,
         startupWMClass: String,
+        supportsDeepLink: Boolean,
     ) {
         val iconFilePath = requireNotNull(getIconFilePath(execFile)) {
             "Icon path is null! for this exe file: $execFile"
@@ -43,15 +52,29 @@ private object LinuxDesktopEntryCreator {
             appendLine("Comment=$comment")
             appendLine("GenericName=Downloader")
             appendLine("Categories=Utility;Network;")
-            appendLine("Exec=\"$execFile\"")
+            if (supportsDeepLink) {
+                appendLine("Exec=\"$execFile\" %u")
+            } else {
+                appendLine("Exec=\"$execFile\"")
+            }
+            appendLine("Exec=\"$execFile\"${if (supportsDeepLink) " %u" else ""}")
             appendLine("Icon=${iconFilePath}")
             appendLine("Terminal=false")
             appendLine("Type=Application")
             appendLine("StartupWMClass=${startupWMClass}")
+            if (supportsDeepLink) {
+                appendLine("MimeType=x-scheme-handler/${AppDeepLink.scheme};")
+            }
         }
-        val homePath = System.getProperty("user.home")
-        val desktopEntryFile = File(homePath, ".local/share/applications/${desktopEntryFilename}.desktop")
+        val desktopEntryFile = desktopEntryFile(desktopEntryFilename)
         desktopEntryFile.writeText(desktopEntryContent)
+    }
+
+    fun desktopEntryFile(
+        desktopEntryFilename: String = AppInfo.packageName,
+    ): File {
+        val homePath = System.getProperty("user.home")
+        return File(homePath, ".local/share/applications/${desktopEntryFilename}.desktop")
     }
 
     private fun getIconFilePath(execFile: String): String? {

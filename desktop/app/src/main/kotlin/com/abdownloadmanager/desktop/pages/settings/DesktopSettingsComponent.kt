@@ -7,6 +7,7 @@ import com.abdownloadmanager.desktop.repository.AppRepository
 import com.abdownloadmanager.desktop.storage.AppSettingsStorage
 import com.abdownloadmanager.desktop.storage.PageStatesStorage
 import com.abdownloadmanager.desktop.utils.renderapi.CustomRenderApi
+import com.abdownloadmanager.desktop.deeplink.DeepLinkRegistration
 import com.abdownloadmanager.resources.Res
 import com.abdownloadmanager.shared.pagemanager.PerHostSettingsPageManager
 import com.abdownloadmanager.shared.settings.BaseSettingsComponent
@@ -138,11 +139,22 @@ class DesktopSettingsComponent(
 
                 BrowserIntegration -> listOf(
                     ConfigurableGroup(
+                        groupTitle = MutableStateFlow(Res.string.api.asStringSource()),
+                        nestedConfigurable = buildList {
+                            add(CommonSettings.browserIntegrationEnabled(appRepository))
+                            add(CommonSettings.browserIntegrationPort(appRepository))
+                            add(CommonSettings.apiAuthEnabled(appRepository))
+                            add(CommonSettings.apiAuthKey(appRepository))
+                        }
+                    ),
+                    ConfigurableGroup(
+                        groupTitle = MutableStateFlow(Res.string.deeplink.asStringSource()),
+                        nestedVisible = MutableStateFlow(
+                            DeepLinkRegistration.isSupported()
+                        ),
                         nestedConfigurable = listOf(
-                            CommonSettings.browserIntegrationEnabled(appRepository),
-                            CommonSettings.browserIntegrationPort(appRepository),
-                            CommonSettings.apiAuthEnabled(appRepository),
-                            CommonSettings.apiAuthKey(appRepository),
+                            DesktopSettings.registerDeeplink(),
+                            DesktopSettings.unregisterDeeplink(),
                         )
                     )
                 )

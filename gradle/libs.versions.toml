@@ -46,6 +46,7 @@ ktor = "3.6.2"
 clikit = "5.2.1"
 qrose = "1.3.1"
 androidxCamera = "1.7.0"
+uriKmp = "0.0.21"
 zxing = "3.5.4"
 androidCompileSdk = "37.1"
 schemakt = "0.2.3"
@@ -154,6 +155,8 @@ androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", versi
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidxCamera" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidxCamera" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+
+uri-kmp = { module = "com.eygraber:uri-kmp", version.ref = "uriKmp" }
 
 composeNativeTray = { module = "dev.nucleusframework:composenativetray", version.ref = "composeNativeTray" }
 nucleus-plugin = { module = "dev.nucleusframework:dev.nucleusframework.gradle.plugin", version.ref = "nucleus" }

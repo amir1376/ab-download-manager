@@ -8,30 +8,30 @@ import com.abdownloadmanager.android.ui.configurable.NextIcon
 import com.abdownloadmanager.android.ui.configurable.TitleAndDescription
 import com.abdownloadmanager.shared.ui.configurable.ConfigurableRenderer
 import com.abdownloadmanager.shared.ui.configurable.ConfigurableUiProps
-import com.abdownloadmanager.shared.ui.configurable.item.NavigatableConfigurable
+import com.abdownloadmanager.shared.ui.configurable.isConfigEnabled
+import com.abdownloadmanager.shared.ui.configurable.item.ClickableConfigurable
 
-object NavigatableConfigurableRenderer : ConfigurableRenderer<NavigatableConfigurable> {
+object ClickableConfigurableRenderer : ConfigurableRenderer<ClickableConfigurable> {
     @Composable
     override fun RenderConfigurable(
-        configurable: NavigatableConfigurable,
+        configurable: ClickableConfigurable,
         configurableUiProps: ConfigurableUiProps
     ) {
         RenderPerHostSettingsConfigurable(
             cfg = configurable,
             configurableUiProps = configurableUiProps,
-            onRequestOpenConfigWindow = configurable.onRequestNavigate,
+            onRequestOpenConfigWindow = configurable.onClick,
         )
     }
 
     @Composable
     private fun RenderPerHostSettingsConfigurable(
-        cfg: NavigatableConfigurable,
+        cfg: ClickableConfigurable,
         configurableUiProps: ConfigurableUiProps,
         onRequestOpenConfigWindow: () -> Unit
     ) {
 //    val value by cfg.stateFlow.collectAsState()
-//    val setValue = cfg::set
-//    val enabled = isConfigEnabled()
+        val enabled = isConfigEnabled()
 
         ConfigTemplate(
             modifier = configurableUiProps.modifier
@@ -43,7 +43,7 @@ object NavigatableConfigurableRenderer : ConfigurableRenderer<NavigatableConfigu
                 TitleAndDescription(cfg)
             },
             value = {
-                NextIcon()
+                NextIcon(enabled = enabled)
             },
         )
     }

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.UpdateManager
+import com.abdownloadmanager.desktop.deeplink.DeepLinkRegistration
 import com.abdownloadmanager.shared.pages.adddownload.AddDownloadCredentialsInUiProps
 import com.abdownloadmanager.desktop.pages.category.DesktopCategoryDialogManager
 import com.abdownloadmanager.desktop.storage.AppSettingsStorage
@@ -44,6 +45,7 @@ import ir.amirab.util.compose.asStringSourceWithARgs
 import ir.amirab.util.platform.Platform
 import ir.amirab.util.platform.isLinux
 import ir.amirab.util.platform.isMac
+import ir.amirab.util.platform.isWindows
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -206,6 +208,10 @@ class HomeComponent(
             +browserIntegrations
             if (Platform.isLinux()) {
                 +createDesktopEntryAction
+            }
+            if (DeepLinkRegistration.isSupported()) {
+                +registerDeeplinkAction
+                +unregisterDeeplinkAction
             }
             separator()
             +perHostSettings

@@ -10,4 +10,5 @@ dependencies {
     implementation(libs.ktor.server.auth.core)
     implementation(libs.ktor.server.auth.apiKey)
     implementation(project(":shared:utils"))
+    api(project(":integration:core"))
 }

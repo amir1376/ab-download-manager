@@ -29,6 +29,7 @@ SetCompressor /SOLID lzma
 !define REG_UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 !define REG_RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run\${APP_NAME}"
 !define REG_APP_KEY "Software\${APP_NAME}"
+!define DEEPLINK_SCHEME "{{ deeplink_scheme }}"
 
 ; icon for this installer!
 
@@ -192,7 +193,6 @@ Section "${APP_DISPLAY_NAME}"
 
     File /nonfatal /r "${INPUT_DIR}\"
 
-
     ; Registry information for add/remove programs
     WriteRegStr SHCTX "${REG_UNINSTALL_KEY}" "DisplayName" "${APP_DISPLAY_NAME}"
     WriteRegStr SHCTX "${REG_UNINSTALL_KEY}" "DisplayIcon" "$\"${INSTALL_DIR}\${MAIN_BINARY_NAME}.exe$\""
@@ -216,6 +216,12 @@ Section "Desktop Shortcut"
     !insertmacro CreateDesktopShortcut
 SectionEnd
 
+Section "Register ${DEEPLINK_SCHEME}:// Deeplink"
+    WriteRegStr SHCTX "Software\Classes\${DEEPLINK_SCHEME}" "" "URL:${APP_DISPLAY_NAME}"
+    WriteRegStr SHCTX "Software\Classes\${DEEPLINK_SCHEME}" "URL Protocol" ""
+    WriteRegStr SHCTX "Software\Classes\${DEEPLINK_SCHEME}\shell\open\command" "" "$\"${INSTALL_DIR}\${MAIN_BINARY_NAME}.exe$\" $\"%1$\""
+SectionEnd
+
 Section /o "un.Remove User Data"
     !insertmacro RemoveUserData
 SectionEnd
@@ -231,6 +237,7 @@ Section "Uninstall"
 
     DeleteRegKey SHCTX "${REG_UNINSTALL_KEY}"
     DeleteRegKey SHCTX "${REG_APP_KEY}"
+    DeleteRegKey SHCTX "Software\Classes\${DEEPLINK_SCHEME}"
 
     ; remove auto start on boot registry
     DeleteRegValue SHCTX "${REG_RUN_KEY}" "${APP_NAME}"

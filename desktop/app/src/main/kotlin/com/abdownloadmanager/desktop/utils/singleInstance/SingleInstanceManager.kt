@@ -14,6 +14,10 @@ class SingleInstanceManager private constructor(baseFolder: Path) {
     fun singleInstanceService() = server.singleInstanceService()
     fun appIPCService() = server.appIPCService()
 
+    fun awokenAppSingleInstanceService() = IPCServiceProviderAwakerSupport(
+        IPCServiceProvider.from { singleInstanceService() }
+    )
+
     fun awokenAppIPCService() = IPCServiceProviderAwakerSupport(
         IPCServiceProvider.from { appIPCService() }
     )

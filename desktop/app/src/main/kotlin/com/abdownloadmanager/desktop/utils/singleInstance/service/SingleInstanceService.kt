@@ -8,5 +8,6 @@ interface ISingleInstanceService {
     suspend fun isReady(): Boolean
     suspend fun awaitReady()
     suspend fun showUserThatAppIsRunning()
+    suspend fun handleDeepLink(uri: String)
     suspend fun exit()
 }

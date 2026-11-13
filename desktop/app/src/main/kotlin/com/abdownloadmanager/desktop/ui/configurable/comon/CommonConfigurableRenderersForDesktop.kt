@@ -9,7 +9,7 @@ import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.FloatConfigu
 import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.FolderConfigurableRenderer
 import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.IntConfigurableRenderer
 import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.LongConfigurableRenderer
-import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.PerHostSettingsConfigurableRenderer
+import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.ClickableConfigurableRenderer
 import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.ToggleableSpeedLimitConfigurableRenderer
 import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.StringConfigurableRenderer
 import com.abdownloadmanager.desktop.ui.configurable.comon.renderer.ThemeConfigurableRenderer
@@ -27,7 +27,7 @@ val CommonConfigurableRenderersForDesktop = CommonConfigurableRenderers(
     folderConfigurableRenderer = FolderConfigurableRenderer,
     intConfigurableRenderer = IntConfigurableRenderer,
     longConfigurableRenderer = LongConfigurableRenderer,
-    perHostSettingsConfigurableRenderer = PerHostSettingsConfigurableRenderer,
+    clickableConfigurableRenderer = ClickableConfigurableRenderer,
     enumConfigurableRenderer = EnumConfigurableRenderer,
     sizeConfigurableRenderer = SizeConfigurableRenderer,
     toggleableSpeedLimitConfigurableRenderer = ToggleableSpeedLimitConfigurableRenderer,

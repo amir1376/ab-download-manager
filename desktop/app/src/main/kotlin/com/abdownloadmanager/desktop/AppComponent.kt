@@ -42,6 +42,7 @@ import com.abdownloadmanager.shared.util.category.CategoryManager
 import com.abdownloadmanager.shared.util.category.CategorySelectionMode
 import com.abdownloadmanager.shared.util.category.DefaultCategories
 import com.abdownloadmanager.shared.util.downloaderror.DownloadErrorReason
+import com.abdownloadmanager.shared.util.extractors.linkextractor.AddDownloadDeepLink
 import com.abdownloadmanager.shared.util.mvi.ContainsEffects
 import com.abdownloadmanager.shared.util.mvi.supportEffects
 import com.abdownloadmanager.shared.util.notification.platformNotificationSound
@@ -75,6 +76,7 @@ import ir.amirab.util.osfileutil.FileUtils
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import kotlin.system.exitProcess
@@ -120,6 +122,7 @@ class AppComponent(
     val updaterManager: UpdateManager by inject()
     val extraDownloadSettingStorage: ExtraDownloadSettingsStorage<DesktopExtraDownloadItemSettings> by inject()
     val useSystemTray = appSettings.useSystemTray
+    val json: Json by inject()
     fun openHome() {
         scope.launch {
             showHomeSlot.value.child?.instance.let {
@@ -807,10 +810,20 @@ class AppComponent(
         }
     }
 
+    fun handleDeepLink(uri: String) {
+        scope.launch {
+            AddDownloadDeepLink
+                .extractRequest(json, uri)
+                ?.toAddDownloadIntegrationRequestInUi()
+                ?.let(::externalCredentialComingIntoApp)
+        }
+    }
+
     fun externalCredentialComingIntoApp(
-        list: List<AddDownloadCredentialsInUiProps>,
-        options: ImportOptions
+        request: AddDownloadIntegrationRequestInUi,
     ) {
+        val list = request.addDownloadCredentials
+        val options = request.options
         val editDownloadComponent = editDownloadSlot.value.child?.instance
         if (editDownloadComponent != null) {
             list.firstOrNull()?.let {
@@ -1002,7 +1015,7 @@ class AppComponent(
 
     fun startNewDownloads(
         items: List<NewDownloadItemProps>,
-        categorySelectionMode: CategorySelectionMode??,
+        categorySelectionMode: CategorySelectionMode?,
     ): Deferred<List<Long>> {
         return scope.launchWithDeferred {
             downloadSystem.addDownload(

@@ -9,7 +9,7 @@ import com.abdownloadmanager.android.ui.configurable.comon.renderer.FloatConfigu
 import com.abdownloadmanager.android.ui.configurable.comon.renderer.FolderConfigurableRenderer
 import com.abdownloadmanager.android.ui.configurable.comon.renderer.IntConfigurableRenderer
 import com.abdownloadmanager.android.ui.configurable.comon.renderer.LongConfigurableRenderer
-import com.abdownloadmanager.android.ui.configurable.comon.renderer.NavigatableConfigurableRenderer
+import com.abdownloadmanager.android.ui.configurable.comon.renderer.ClickableConfigurableRenderer
 import com.abdownloadmanager.android.ui.configurable.comon.renderer.ProxyConfigurableRenderer
 import com.abdownloadmanager.android.ui.configurable.comon.renderer.SoundConfigurableRenderer
 import com.abdownloadmanager.android.ui.configurable.comon.renderer.SizeConfigurableRenderer
@@ -27,7 +27,7 @@ val CommonConfigurableRenderersForAndroid = CommonConfigurableRenderers(
     folderConfigurableRenderer = FolderConfigurableRenderer,
     intConfigurableRenderer = IntConfigurableRenderer,
     longConfigurableRenderer = LongConfigurableRenderer,
-    perHostSettingsConfigurableRenderer = NavigatableConfigurableRenderer,
+    clickableConfigurableRenderer = ClickableConfigurableRenderer,
     enumConfigurableRenderer = EnumConfigurableRenderer,
     sizeConfigurableRenderer = SizeConfigurableRenderer,
     toggleableSpeedLimitConfigurableRenderer = ToggleableSpeedLimitConfigurableRenderer,

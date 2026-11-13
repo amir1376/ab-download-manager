@@ -13,7 +13,7 @@ import com.abdownloadmanager.shared.ui.configurable.item.DnsConfigurable
 import com.abdownloadmanager.shared.ui.configurable.item.EnumConfigurable
 import com.abdownloadmanager.shared.ui.configurable.item.FolderConfigurable
 import com.abdownloadmanager.shared.ui.configurable.item.IntConfigurable
-import com.abdownloadmanager.shared.ui.configurable.item.NavigatableConfigurable
+import com.abdownloadmanager.shared.ui.configurable.item.ClickableConfigurable
 import com.abdownloadmanager.shared.ui.configurable.item.ProxyConfigurable
 import com.abdownloadmanager.shared.ui.configurable.item.SoundConfigurable
 import com.abdownloadmanager.shared.ui.configurable.item.SizeConfigurable
@@ -329,11 +329,11 @@ object CommonSettings {
         )
     }
 
-    fun perHostSettings(perHostSettingsPageManager: PerHostSettingsPageManager): NavigatableConfigurable {
-        return NavigatableConfigurable(
+    fun perHostSettings(perHostSettingsPageManager: PerHostSettingsPageManager): ClickableConfigurable {
+        return ClickableConfigurable(
             title = Res.string.settings_per_host_settings.asStringSource(),
             description = Res.string.settings_per_host_settings_descriptions.asStringSource(),
-            onRequestNavigate = {
+            onClick = {
                 perHostSettingsPageManager.openPerHostSettings(null)
             },
         )

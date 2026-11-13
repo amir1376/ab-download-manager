@@ -1,6 +1,7 @@
 package com.abdownloadmanager.desktop.actions
 
 import com.abdownloadmanager.desktop.AppComponent
+import com.abdownloadmanager.desktop.deeplink.DeepLinkRegistration
 import com.abdownloadmanager.shared.util.SharedConstants
 import com.abdownloadmanager.desktop.di.Di
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
@@ -60,6 +61,20 @@ val createDesktopEntryAction = simpleAction(
     checkEnable = MutableStateFlow(AppInfo.isAppInstalled())
 ) {
     DesktopEntryCreator.createLinuxDesktopEntry()
+}
+val registerDeeplinkAction = simpleAction(
+    Res.string.register_deeplink.asStringSource(),
+    MyIcons.link,
+    checkEnable = MutableStateFlow(DeepLinkRegistration.canBeRegistered())
+) {
+    DeepLinkRegistration.register()
+}
+val unregisterDeeplinkAction = simpleAction(
+    Res.string.unregister_deeplink.asStringSource(),
+    MyIcons.remove,
+    checkEnable = MutableStateFlow(DeepLinkRegistration.canBeRegistered())
+) {
+    DeepLinkRegistration.unregister()
 }
 val showDownloadList = simpleAction(
     Res.string.show_downloads.asStringSource(),

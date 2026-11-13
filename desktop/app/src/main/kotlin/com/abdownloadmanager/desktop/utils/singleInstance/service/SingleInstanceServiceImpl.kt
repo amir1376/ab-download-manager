@@ -28,6 +28,11 @@ class SingleInstanceServiceImpl : ISingleInstanceService, KoinComponent {
         appComponent.openHome()
     }
 
+    override suspend fun handleDeepLink(uri: String) {
+        awaitReady()
+        appComponent.handleDeepLink(uri)
+    }
+
     override suspend fun exit() {
         awaitReady()
         appComponent.exitApp()
