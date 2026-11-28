@@ -163,6 +163,9 @@ nucleus {
                 iconFile = project.file("icons/icon.png")
                 menuGroup = menuGroupName
                 shortcut = true
+                if (Platform.isLinux()) {
+                    jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
+                }
             }
             macOS {
                 iconFile = project.file("icons/icon.icns")
