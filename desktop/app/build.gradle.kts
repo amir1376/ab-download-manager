@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.markdownRenderer.core)
     implementation(libs.filekit.dialogs.compose) {
         exclude(group = "net.java.dev.jna")
+        exclude(group = "com.github.hypfvieh", module = "dbus-java-transport-native-unixsocket")
     }
     implementation(libs.proxyVole) {
         exclude(group = "net.java.dev.jna")
