@@ -442,21 +442,19 @@ class HLSDownloadJob(
     }
 
 
-    @Synchronized
     private fun createPartDownloaderList() {
         synchronized(partDownloaderList) {
-            //        thisLogger().info("create part downloaders")
             parts.forEach {
                 getOrCreatePartDownloader(it)
             }
-//            println("created N parts = " + partDownloaderList.values.size)
         }
     }
 
     private fun clearPartDownloaderList() {
-//        thisLogger().info("create part downloaders")
-        parts.forEach {
-            destroyPartDownloader(it)
+        synchronized(partDownloaderList) {
+            parts.forEach {
+                destroyPartDownloader(it)
+            }
         }
     }
 
@@ -610,8 +608,11 @@ class HLSDownloadJob(
         downloadItem.contentLength = destination.outputFile.length()
     }
 
+    @Volatile
     private var lastSavedDownloadItem: HLSDownloadItem? = null
-    private var lastSavedParts: List<MediaSegment>? = null
+
+    @Volatile
+    private var lastSavedParts: List<MediaSegment> = emptyList()
 
     private suspend fun saveDownloadItem() {
         itemSaveLock.withLock {
@@ -634,9 +635,14 @@ class HLSDownloadJob(
         }
     }
 
-    override suspend fun saveState() {
+    override suspend fun actualSaveState() {
         saveDownloadItem()
         saveParts()
+    }
+
+    override suspend fun actualRestoreState() {
+        clearPartDownloaderList()
+        setParts(lastSavedParts.map { it.copy() })
     }
 
     fun getParts(): List<MediaSegment> {
