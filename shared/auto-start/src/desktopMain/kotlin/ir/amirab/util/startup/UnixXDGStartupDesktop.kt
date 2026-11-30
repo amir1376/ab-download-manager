@@ -15,6 +15,8 @@ class UnixXDGStartupDesktop(
 
 
     private fun getIconFilePath(): String? {
+        // Allow overriding the autostart icon value via an environment variable.
+        // Enabling the support to for autostart icon to work in environments where the default path is inaccessible or custom icon is desired.
         return System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_ICON")
             ?.takeIf { it.isNotBlank() }
             ?: runCatching {
@@ -31,6 +33,8 @@ class UnixXDGStartupDesktop(
         if (!autostartDir.exists()) {
             autostartDir.mkdirs()
         }
+        // Allow overriding the autostart filename via an environment variable.
+        // This enables downstream packagers to keep the filename consistent with other desktop files in their packages.
         val desktopEntryFile = System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_FILENAME")
             ?.takeIf { it.isNotBlank() }
             ?: "$desktopEntryFileName.desktop"
