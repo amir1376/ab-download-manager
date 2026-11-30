@@ -23,10 +23,12 @@ actual object Startup {
         val os = Platform.getCurrentPlatform()
         val startup=when (os) {
             Platform.Desktop.Linux -> {
+                val execPath = System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_EXEC")
+                    ?.takeIf { it.isNotBlank() } ?: path
                 if (Utils.isHeadless) {
-                    HeadlessStartupDesktop(name, path, args)
+                    HeadlessStartupDesktop(name, execPath, args)
                 } else {
-                    UnixXDGStartupDesktop(name, path, args, packageName)
+                    UnixXDGStartupDesktop(name, execPath, args, packageName)
                 }
             }
 
