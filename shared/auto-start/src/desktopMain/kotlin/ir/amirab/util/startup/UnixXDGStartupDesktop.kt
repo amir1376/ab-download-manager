@@ -6,12 +6,17 @@ class UnixXDGStartupDesktop(
     name: String,
     path: String,
     args: List<String>,
-    val desktopEntryFileName: String,
+    desktopEntryFileName: String,
 ) : AbstractDesktopStartupManager(
     name = name,
     path = path,
     args = args,
 ) {
+
+    private val desktopEntryFileName =
+        System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_FILENAME")
+            ?.takeIf { it.isNotBlank() }
+            ?: desktopEntryFileName
 
     private fun getIconFilePath(): String? {
         return runCatching {
@@ -34,8 +39,12 @@ class UnixXDGStartupDesktop(
     @Throws(Exception::class)
     override fun install() {
         val name = this.name
-        val exec = getExecutableWithArgs()
-        val icon = getIconFilePath()
+        val exec = System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_EXEC")
+            ?.takeIf { it.isNotBlank() }
+            ?: getExecutableWithArgs()
+        val icon = System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_ICON")
+            ?.takeIf { it.isNotBlank() }
+            ?: getIconFilePath()
         getAutoStartFile().writeText(
             buildString {
                 appendLine("[Desktop Entry]")
