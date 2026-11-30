@@ -6,7 +6,7 @@ class UnixXDGStartupDesktop(
     name: String,
     path: String,
     args: List<String>,
-    desktopEntryFileName: String,
+    val desktopEntryFileName: String,
 ) : AbstractDesktopStartupManager(
     name = name,
     path = path,
