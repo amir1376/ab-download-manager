@@ -24,6 +24,7 @@ class SegmentedDownloadDestination(
         tempDirectory.mkdirs()
         val tFile = getFileOfPart(part)
         val writer = FileSystem.SYSTEM.openReadWrite(tFile.toOkioPath(), mustCreate = false, mustExist = false)
+            .let(::ABDMFileHandle)
         val newSize = if (appendMode) {
             writer.size()
         } else {
@@ -123,7 +124,7 @@ class SegmentedDownloadDestination(
     override fun flush() {
         synchronized(this) {
             fileParts.forEach {
-                it.writer.flush()
+                it.writer.flushOrThrowIfRuined()
             }
         }
     }

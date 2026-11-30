@@ -4,7 +4,6 @@ import ir.amirab.downloader.anntation.HeavyCall
 import ir.amirab.downloader.part.DownloadPart
 import ir.amirab.downloader.utils.EmptyFileCreator
 import ir.amirab.util.tryAtomicMove
-import okio.FileHandle
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import java.io.File
@@ -28,8 +27,8 @@ class SimpleDownloadDestination(
         outputFile
     }
 
-    private var _fileHandle: FileHandle? = null
-    private val fileHandle: FileHandle
+    private var _fileHandle: ABDMFileHandle? = null
+    private val fileHandle: ABDMFileHandle
         get() {
             synchronized(this) {
                 if (_fileHandle == null) {
@@ -39,11 +38,12 @@ class SimpleDownloadDestination(
             return _fileHandle!!
         }
 
-    private fun initFileHandle(): FileHandle {
+    private fun initFileHandle(): ABDMFileHandle {
         // let's open a file for writing to it!
         // it will be removed when all parts are cancelled so this method
         // maybe called multiple times
         val handle = FileSystem.SYSTEM.openReadWrite(fileToWrite.toOkioPath())
+            .let(::ABDMFileHandle)
         _fileHandle = handle
         return handle
     }
@@ -112,9 +112,7 @@ class SimpleDownloadDestination(
     }
 
     override fun flush() {
-        runCatching {
-            _fileHandle?.flush()
-        }
+        _fileHandle?.flushOrThrowIfRuined()
     }
 
     fun prepareDestinationFolder() {

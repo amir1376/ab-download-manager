@@ -1,5 +1,7 @@
 package ir.amirab.downloader.utils
 
+import ir.amirab.downloader.exception.DestinationWriteException
+import ir.amirab.downloader.exception.DownloadIsInUnstableStateException
 import ir.amirab.downloader.exception.UnSuccessfulResponseException
 import kotlinx.coroutines.CancellationException
 import java.io.InterruptedIOException
@@ -25,6 +27,17 @@ object ExceptionUtils {
     fun isResponseError(e: Throwable): Boolean {
         return e is UnSuccessfulResponseException
     }
+
+    fun isDestinationWriteFailure(e: Throwable): Boolean {
+        return e is DestinationWriteException
+    }
+    fun isDownloadInUnstableState(e: Throwable): Boolean {
+        return e is DownloadIsInUnstableStateException
+    }
+
+    fun isDownloadRestoreStateRequired(throwable: Throwable): Boolean {
+        return isDestinationWriteFailure(throwable) || isDownloadInUnstableState(throwable)
+    }
 }
 
 inline fun <T : Throwable> T.throwIf(condition: (T) -> Boolean) {
@@ -32,9 +45,12 @@ inline fun <T : Throwable> T.throwIf(condition: (T) -> Boolean) {
         throw this
     }
 }
+
 inline fun <T : Throwable> T.throwIfCancelled() {
     throwIf { ExceptionUtils.isNormalCancellation(this) }
 }
+
+fun <T> Result<T>.throwIfCancelled() = onFailure { it.throwIfCancelled() }
 
 
 fun Throwable.printStackIfNOtUsual() {

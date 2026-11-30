@@ -1,9 +1,8 @@
 package ir.amirab.downloader.destination
 
 import ir.amirab.downloader.anntation.HeavyCall
+import ir.amirab.downloader.exception.DestinationWriteException
 import okio.Buffer
-import okio.FileHandle
-import okio.FileSystem
 import okio.Sink
 import java.io.File
 
@@ -14,7 +13,7 @@ class DestWriter(
     val id: Long,
     val file: File,
     var seekPos: Long,
-    val writer: FileHandle,
+    val writer: ABDMFileHandle,
 ) {
 
     private var status: Status = Status.NotPrepared
@@ -57,7 +56,11 @@ class DestWriter(
         if (currentStatus == Status.Prepared) {
             status = Status.Writing
         }
-        sink!!.write(buffer, length)
+        try {
+            sink!!.write(buffer, length)
+        } catch (e: Exception) {
+            throw DestinationWriteException(e)
+        }
         seekPos += length
 //    println("seek :$seekPos")
     }
