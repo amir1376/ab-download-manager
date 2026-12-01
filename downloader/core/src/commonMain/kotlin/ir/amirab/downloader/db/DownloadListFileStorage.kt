@@ -95,12 +95,13 @@ class DownloadListFileStorage(
     }
 
     private fun getLastIdFromFiles(): Long {
-        return downloadListFolder.listFiles()!!.filter {
-            it.name.endsWith(".json") && it.isFile
-        }.maxOfOrNull {
-            it.name
-                .substring(0, it.name.length - ".json".length)
-                .toLong()
-        } ?: -1L
+        return downloadListFolder.listFiles()
+            ?.filter { it.name.endsWith(".json") && it.isFile }
+            ?.mapNotNull {
+                it.name
+                    .substring(0, it.name.length - ".json".length)
+                    .toLongOrNull()
+            }
+            ?.maxOrNull() ?: -1L
     }
 }
