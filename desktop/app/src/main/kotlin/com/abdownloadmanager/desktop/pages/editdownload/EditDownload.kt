@@ -73,7 +73,7 @@ private fun EditDownloadWindow(
                 sizeProvider = WindowSizeProvider.Fixed(
                     size = DpSize(450.dp, 230.dp)
                 ),
-                positionProvider = WindowPositionProvider.CenteredOnScreen
+                positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
             )
         ),
         alwaysOnTop = true,

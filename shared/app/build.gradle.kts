@@ -1,3 +1,4 @@
+import buildlogic.createCompileSdkVersion
 import buildlogic.versioning.getAppDataDirName
 import buildlogic.versioning.getAppName
 import buildlogic.versioning.getAppVersionString
@@ -16,7 +17,9 @@ plugins {
 kotlin {
     jvm("desktop")
     android {
-        compileSdk = libs.versions.androidCompileSdk.get().toInt()
+        compileSdk {
+            version = createCompileSdkVersion(libs.versions.androidCompileSdk)
+        }
         namespace = "com.abdownloadmanager.shared"
         minSdk = 26
     }

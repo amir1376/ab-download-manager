@@ -2,6 +2,7 @@ package com.abdownloadmanager.desktop.pages.home
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPlacement
@@ -45,7 +46,7 @@ private fun HomeWindow(
             sizeProvider = WindowSizeProvider.Fixed(
                 size = size,
             ),
-            positionProvider = WindowPositionProvider.CenteredOnScreen
+            positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
         ),
         initialPlacement = if (isMaximized) {
             WindowPlacement.Maximized

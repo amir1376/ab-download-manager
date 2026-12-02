@@ -16,12 +16,15 @@ import com.mikepenz.markdown.model.DefaultMarkdownTypography
 @Composable
 fun myMarkdownColors(): DefaultMarkdownColors {
     val currentColor = LocalContentColor.current
+    val colors = myColors
     return DefaultMarkdownColors(
         text = currentColor,
-        codeBackground = myColors.surface,
+        codeBackground = colors.surface,
         dividerColor = currentColor.copy(alpha = 0.1f),
-        inlineCodeBackground = myColors.surface,
+        inlineCodeBackground = colors.surface,
         tableBackground = Color.Transparent,
+        highlightText = colors.onWarning,
+        highlightBackground = colors.warning,
     )
 }
 

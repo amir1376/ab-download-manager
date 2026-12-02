@@ -1,6 +1,7 @@
 package com.abdownloadmanager.desktop.pages.batchdownload
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.v2.WindowBoundsProvider
@@ -34,7 +35,7 @@ private fun BatchDownloadWindow(desktopBatchDownloadComponent: DesktopBatchDownl
                     size = DpSize(500.dp, 420.dp)
                         .applyUiScale(LocalUiScale.current),
                 ),
-                positionProvider = WindowPositionProvider.CenteredOnScreen
+                positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
             )
         ),
         onCloseRequest = desktopBatchDownloadComponent.onClose,

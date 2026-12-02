@@ -60,7 +60,7 @@ private fun PowerActionAlertWindow(
                     height = 200.dp,
                 ).applyUiScale(LocalUiScale.current)
             ),
-            positionProvider = WindowPositionProvider.CenteredOnScreen
+            positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
         )
     )
     CustomWindow(

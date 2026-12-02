@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -55,7 +56,7 @@ fun ConfirmDialog(
             sizeProvider = WindowSizeProvider.Fixed(
                 size = DpSize(w.dp, h.dp),
             ),
-            positionProvider = WindowPositionProvider.CenteredOnScreen
+            positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
         )
 
 

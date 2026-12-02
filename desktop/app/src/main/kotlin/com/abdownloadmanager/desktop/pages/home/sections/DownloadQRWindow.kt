@@ -1,6 +1,5 @@
 package com.abdownloadmanager.desktop.pages.home.sections
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +22,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -69,7 +69,7 @@ fun DownloadQRWindow(
                     size = DpSize(width = 400.dp, height = 450.dp)
                         .applyUiScale(LocalUiScale.current),
                 ),
-                positionProvider = WindowPositionProvider.CenteredOnScreen
+                positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
             )
         ),
         windowController = rememberWindowController(

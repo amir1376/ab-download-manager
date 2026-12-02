@@ -2,6 +2,7 @@ package com.abdownloadmanager.desktop.pages.checksum
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.v2.WindowBoundsProvider
@@ -37,7 +38,7 @@ fun FileChecksumWindow(
             sizeProvider = WindowSizeProvider.Fixed(
                 size = DpSize(900.dp, 400.dp).applyUiScale(uiScale)
             ),
-            positionProvider = WindowPositionProvider.CenteredOnScreen
+            positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
         )
     )
     CustomWindow(

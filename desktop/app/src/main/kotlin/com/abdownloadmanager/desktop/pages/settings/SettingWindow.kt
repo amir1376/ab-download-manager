@@ -4,6 +4,7 @@ import com.abdownloadmanager.desktop.window.custom.CustomWindow
 import com.abdownloadmanager.shared.util.mvi.HandleEffects
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.v2.WindowBoundsProvider
 import androidx.compose.ui.window.v2.WindowPositionProvider
@@ -38,7 +39,7 @@ private fun SettingWindow(
             sizeProvider = WindowSizeProvider.Fixed(
                 size = settingsComponent.windowSize.value,
             ),
-            positionProvider = WindowPositionProvider.CenteredOnScreen
+            positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
         )
     )
     LaunchedEffect(windowState.sizeOrNull) {

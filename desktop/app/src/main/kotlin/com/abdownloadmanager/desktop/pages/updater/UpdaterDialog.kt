@@ -3,6 +3,7 @@ package com.abdownloadmanager.desktop.pages.updater
 import com.abdownloadmanager.desktop.window.custom.CustomWindow
 import com.abdownloadmanager.desktop.window.custom.rememberWindowController
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.v2.WindowBoundsProvider
@@ -32,7 +33,7 @@ fun ShowUpdaterDialog(updaterComponent: UpdateComponent) {
                     sizeProvider = WindowSizeProvider.Fixed(
                         size = DpSize(500.dp, 400.dp).applyUiScale(uiScale),
                     ),
-                    positionProvider = WindowPositionProvider.CenteredOnScreen
+                    positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
                 )
             ),
             onCloseRequest = closeUpdatePage,

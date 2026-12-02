@@ -1,3 +1,4 @@
+import buildlogic.createCompileSdkVersion
 import java.util.Properties
 
 plugins {
@@ -30,7 +31,9 @@ val generateResObject = tasks.register("generateResObject", GenerateResObject::c
 kotlin {
     jvm("desktop")
     android {
-        compileSdk = libs.versions.androidCompileSdk.get().toInt()
+        compileSdk {
+            version = createCompileSdkVersion(libs.versions.androidCompileSdk)
+        }
         namespace = "com.abdownloadmanager.resources"
         minSdk = 26
     }

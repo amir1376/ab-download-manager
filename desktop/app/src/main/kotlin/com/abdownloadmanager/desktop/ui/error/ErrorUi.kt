@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import com.abdownloadmanager.shared.ui.widget.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -37,7 +38,7 @@ fun ErrorWindow(
                 sizeProvider = WindowSizeProvider.Fixed(
                     size = DpSize(500.dp, 400.dp)
                 ),
-                positionProvider = WindowPositionProvider.CenteredOnScreen
+                positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
             )
         ),
         alwaysOnTop = true,

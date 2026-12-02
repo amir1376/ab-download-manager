@@ -1,6 +1,7 @@
 package com.abdownloadmanager.desktop.pages.enterurl
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.v2.WindowBoundsProvider
@@ -37,7 +38,7 @@ private fun EnterNewDownloadWindow(
                 size = DpSize(400.dp, 150.dp)
                     .applyUiScale(LocalUiScale.current),
             ),
-            positionProvider = WindowPositionProvider.CenteredOnScreen
+            positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
         )
     )
     CustomWindow(

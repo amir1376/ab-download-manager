@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.v2.WindowBoundsProvider
@@ -67,7 +68,7 @@ private fun AddDownloadWindow(
                     sizeProvider = WindowSizeProvider.Fixed(
                         size = size
                     ),
-                    positionProvider = WindowPositionProvider.CenteredOnScreen
+                    positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
                 )
             )
             CustomWindow(
@@ -97,7 +98,7 @@ private fun AddDownloadWindow(
                         height = h.dp,
                         width = w.dp,
                     ),
-                    positionProvider = WindowPositionProvider.CenteredOnScreen
+                    positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
                 )
             )
             CustomWindow(

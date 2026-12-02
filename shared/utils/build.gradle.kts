@@ -1,3 +1,5 @@
+import buildlogic.createCompileSdkVersion
+
 plugins {
     id(MyPlugins.kotlinMultiplatform)
     id(Plugins.Kotlin.serialization)
@@ -6,7 +8,9 @@ plugins {
 kotlin {
     jvm("desktop")
     android {
-        compileSdk = libs.versions.androidCompileSdk.get().toInt()
+        compileSdk {
+            version = createCompileSdkVersion(libs.versions.androidCompileSdk)
+        }
         namespace = "ir.amirab.util"
         minSdk = 26
     }

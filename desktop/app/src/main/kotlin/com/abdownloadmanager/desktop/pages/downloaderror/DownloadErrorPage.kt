@@ -58,7 +58,7 @@ private fun DownloadErrorDialog(
                     size = DpSize(400.dp, 300.dp)
                         .applyUiScale(LocalUiScale.current),
                 ),
-                positionProvider = WindowPositionProvider.CenteredOnScreen
+                positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
             )
         ),
         onCloseRequest = downloadErrorComponent.onClose,

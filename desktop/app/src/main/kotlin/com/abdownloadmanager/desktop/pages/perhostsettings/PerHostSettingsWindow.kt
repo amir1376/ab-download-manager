@@ -1,6 +1,7 @@
 package com.abdownloadmanager.desktop.pages.perhostsettings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.v2.WindowBoundsProvider
@@ -33,7 +34,7 @@ fun PerHostSettingsWindow(
                     )
                         .applyUiScale(LocalUiScale.current)
                 ),
-                positionProvider = WindowPositionProvider.CenteredOnScreen
+                positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
             )
         )
         CustomWindow(

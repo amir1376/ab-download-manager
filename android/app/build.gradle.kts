@@ -1,4 +1,5 @@
 import buildlogic.CiUtils
+import buildlogic.createCompileSdkVersion
 import buildlogic.versioning.convertToVersionCode
 import buildlogic.versioning.getAppName
 import buildlogic.versioning.getAppVersion
@@ -23,15 +24,16 @@ plugins {
     id(Plugins.aboutLibrariesAndroid)
 }
 android {
-    val compileSdkVersion = libs.versions.androidCompileSdk.get().toInt()
+    compileSdk {
+        version = createCompileSdkVersion(libs.versions.androidCompileSdk)
+    }
     defaultConfig {
         minSdk = 26
-        targetSdk = compileSdkVersion
+        targetSdk = compileSdk
         applicationId = getApplicationPackageName()
         versionCode = getAppVersion().convertToVersionCode()
         versionName = getAppVersionString()
     }
-    compileSdk = compileSdkVersion
     namespace = "com.abdownloadmanager.android"
     buildTypes {
         debug {

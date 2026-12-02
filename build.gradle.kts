@@ -10,7 +10,7 @@ plugins {
     /**
      * retrieve latest versions of dependencies
      */
-    com.github.`ben-manes`.versions
+    io.github.`ben-manes`.versions
     id(Plugins.changeLog)
 }
 

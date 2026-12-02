@@ -3,6 +3,7 @@ package com.abdownloadmanager.desktop.pages.category
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.v2.WindowBoundsProvider
@@ -39,7 +40,7 @@ private fun CategoryDialog(
                 sizeProvider = WindowSizeProvider.Fixed(
                     size = DpSize(350.dp, 400.dp).applyUiScale(LocalUiScale.current),
                 ),
-                positionProvider = WindowPositionProvider.CenteredOnScreen
+                positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
             )
         ),
         windowController = rememberWindowController(

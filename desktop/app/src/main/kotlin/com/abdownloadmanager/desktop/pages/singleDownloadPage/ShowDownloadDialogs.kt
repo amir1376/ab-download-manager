@@ -7,6 +7,7 @@ import com.abdownloadmanager.desktop.window.custom.rememberWindowController
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
 import com.abdownloadmanager.shared.util.mvi.HandleEffects
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
@@ -123,7 +124,7 @@ private fun CompletedWindow(
                     width = defaultWidth.dp
                 ).applyUiScale(uiScale)
             ),
-            positionProvider = WindowPositionProvider.CenteredOnScreen
+            positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
         )
     )
     CustomWindow(
@@ -185,7 +186,7 @@ private fun ProgressWindow(
                 height = h.dp,
                 width = w.dp,
             ),
-            positionProvider = WindowPositionProvider.CenteredOnScreen
+            positionProvider = WindowPositionProvider.AlignedToScreenAvailableBounds(Alignment.Center)
         )
     )
     CustomWindow(

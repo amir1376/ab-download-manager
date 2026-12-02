@@ -1,3 +1,5 @@
+import buildlogic.createCompileSdkVersion
+
 plugins {
     id(MyPlugins.kotlinMultiplatform)
     id(Plugins.Android.multiplatformLibrary)
@@ -7,7 +9,9 @@ kotlin {
     jvm("desktop")
     android {
         namespace = "com.abdownloadmanager.updater"
-        compileSdk = libs.versions.androidCompileSdk.get().toInt()
+        compileSdk {
+            version = createCompileSdkVersion(libs.versions.androidCompileSdk)
+        }
         minSdk = 26
     }
     sourceSets {
