@@ -8,15 +8,24 @@ import java.io.File
  */
 class DownloadFoldersRegistry {
     private val foldersToCreate = mutableListOf<File>()
+    private var booted = false
+
     fun boot() {
 //        println("folder registery is $this")
-        foldersToCreate.forEach {
+        val snapshot = synchronized(this) {
+            booted = true
+            foldersToCreate.toList()
+        }
+        snapshot.forEach {
             it.mkdirs()
         }
     }
 
     override fun toString(): String {
-        return foldersToCreate.map {
+        val snapshot = synchronized(this) {
+            foldersToCreate.toList()
+        }
+        return snapshot.map {
             it.absolutePath
         }.joinToString("\n").let {
             "DownloadFoldersRegistry(\nlist=$it\n)"
@@ -24,7 +33,13 @@ class DownloadFoldersRegistry {
     }
     fun registerAndGet(folder: Path): File {
         val file = folder.toFile()
-        foldersToCreate.add(file)
+        val shouldCreateNow = synchronized(this) {
+            foldersToCreate.add(file)
+            booted
+        }
+        if (shouldCreateNow) {
+            file.mkdirs()
+        }
         return file
     }
 }

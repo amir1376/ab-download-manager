@@ -23,9 +23,9 @@ class DownloadQueueFileStorageDatabase(
 
     private fun getQueueFiles(): List<File> {
         return queueFolder.listFiles()
-            .filter {
+            ?.filter {
                 it.isFile && it.extension == queueExtension
-            }
+            }.orEmpty()
     }
 
 
