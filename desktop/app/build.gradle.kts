@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.markdownRenderer.core)
     implementation(libs.filekit.dialogs.compose) {
         exclude(group = "net.java.dev.jna")
+        exclude(group = "com.github.hypfvieh", module = "dbus-java-transport-native-unixsocket")
     }
     implementation(libs.proxyVole) {
         exclude(group = "net.java.dev.jna")
@@ -162,6 +163,9 @@ nucleus {
                 iconFile = project.file("icons/icon.png")
                 menuGroup = menuGroupName
                 shortcut = true
+                if (Platform.isLinux()) {
+                    jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
+                }
             }
             macOS {
                 iconFile = project.file("icons/icon.icns")
