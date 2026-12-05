@@ -23,14 +23,10 @@ actual object Startup {
         val os = Platform.getCurrentPlatform()
         val startup=when (os) {
             Platform.Desktop.Linux -> {
-                // Allow overriding the autostart executable path via an environment variable.
-                // Enabling the support to for autostart to work in environments where the default path is inaccessible.
-                val execPath = System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_EXEC")
-                    ?.takeIf { it.isNotBlank() } ?: path
                 if (Utils.isHeadless) {
-                    HeadlessStartupDesktop(name, execPath, args)
+                    HeadlessStartupDesktop(name, path, args)
                 } else {
-                    UnixXDGStartupDesktop(name, execPath, args, packageName)
+                    UnixXDGStartupDesktop(name, path, args, packageName)
                 }
             }
 
