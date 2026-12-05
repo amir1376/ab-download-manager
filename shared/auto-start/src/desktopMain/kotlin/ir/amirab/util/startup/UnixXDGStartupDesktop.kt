@@ -27,13 +27,13 @@ class UnixXDGStartupDesktop(
 
     private fun getIconFilePath(): String? {
         return runCatching {
-                val file = File(path)
-                val name = file.name
-                return file
-                    .parentFile.parentFile
-                    .resolve("lib/$name.png")
-                    .takeIf { it.exists() }?.path
-            }.getOrNull()
+            val file = File(path)
+            val name = file.name
+            return file
+                .parentFile.parentFile
+                .resolve("lib/$name.png")
+                .takeIf { it.exists() }?.path
+        }.getOrNull()
     }
 
     private fun getAutoStartFile(): File {
@@ -129,7 +129,7 @@ class UnixXDGStartupDesktop(
         private const val RESPONSE_TIMEOUT_SECONDS = 30L
 
         private val usePortal: Boolean by lazy {
-            if (System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_SKIP_PORTAL").toBoolean()) return@lazy false
+            if (!System.getenv("AB_DOWNLOAD_MANAGER_AUTOSTART_USE_PORTAL").toBoolean()) return@lazy false
             runCatching {
                 DBusConnectionBuilder.forSessionBus().build().use { connection ->
                     connection
