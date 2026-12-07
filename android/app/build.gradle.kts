@@ -35,6 +35,18 @@ android {
         versionName = getAppVersionString()
     }
     namespace = "com.abdownloadmanager.android"
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("standalone") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("boolean", "ENABLE_IN_APP_UPDATES", "true")
+        }
+        create("fdroid") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ENABLE_IN_APP_UPDATES", "false")
+        }
+    }
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -89,7 +101,7 @@ androidComponents.onVariants { variant ->
         SignApkTask::class
     ) {
         inputDir.set(variant.artifacts.get(SingleArtifact.APK))
-        outputDIr.set(project.layout.buildDirectory.dir("generatedSignedApks"))
+        outputDIr.set(project.layout.buildDirectory.dir("generatedSignedApks/${variant.name}"))
         platformToolsVersion.set("36.1.0")
         keystoreUri.set(provider {
             getFromEnvOrProperties("ABDM_KEYSTORE_FILE")
@@ -107,30 +119,36 @@ androidComponents.onVariants { variant ->
 }
 
 val androidBinaries = tasks.register("androidBinaries") {
-    val signedApks = tasks.named("createReleaseSignedBinaryRelease")
-        .map { task ->
-            task.outputs.files.singleFile
-        }
-    inputs.dir(signedApks)
+    val signedApks = listOf(
+        "standalone" to tasks.named("createReleaseSignedBinaryStandaloneRelease"),
+        "fdroid" to tasks.named("createReleaseSignedBinaryFdroidRelease"),
+    ).map { (flavor, task) ->
+        flavor to task.map { it.outputs.files.singleFile }
+    }
+    signedApks.forEach { (_, output) -> inputs.dir(output) }
     outputs.dir(ciDir.binariesDir)
     doLast {
-        // at the moment we only have one apk
-        // if I decided to add multiple targets (arm64 x64 etc..)
-        // ... I need to extract arch and use forEach instead of first
-        val signedApk = requireNotNull(signedApks.get().listFiles()) {
-            "No items found inside folder"
-        }.first { it.name.endsWith(".apk") }
-        val outputFileName = CiUtils.getTargetFileName(
-            getAppName(),
-            getAppVersion(),
-            InstallerTargetFormat.Apk,
-            null,
-        )
-        CiUtils.copyAndHashToDestination(
-            src = signedApk,
-            destinationFolder = ciDir.binariesDir.get().asFile,
-            name = outputFileName,
-        )
+        signedApks.forEach { (flavor, output) ->
+            val signedApk = requireNotNull(output.get().listFiles()) {
+                "No items found inside folder for $flavor"
+            }.first { it.name.endsWith(".apk") }
+            val baseName = CiUtils.getTargetFileName(
+                getAppName(),
+                getAppVersion(),
+                InstallerTargetFormat.Apk,
+                null,
+            )
+            val outputFileName = if (flavor == "standalone") {
+                baseName
+            } else {
+                baseName.removeSuffix(".apk") + "_$flavor.apk"
+            }
+            CiUtils.copyAndHashToDestination(
+                src = signedApk,
+                destinationFolder = ciDir.binariesDir.get().asFile,
+                name = outputFileName,
+            )
+        }
     }
 }
 

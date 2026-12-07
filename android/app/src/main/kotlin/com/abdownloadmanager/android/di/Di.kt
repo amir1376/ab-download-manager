@@ -7,6 +7,7 @@ import com.abdownloadmanager.github.GithubApi
 import com.abdownloadmanager.UpdateDownloadLocationProvider
 import com.abdownloadmanager.UpdateManager
 import com.abdownloadmanager.android.ABDMApp
+import com.abdownloadmanager.android.BuildConfig
 import com.abdownloadmanager.android.pages.home.HomePageStateToPersist
 import com.abdownloadmanager.android.pages.onboarding.permissions.ABDMPermissions
 import com.abdownloadmanager.android.pages.onboarding.permissions.PermissionManager
@@ -457,7 +458,9 @@ fun getAppModule(context: ABDMApp) = module {
     includes(downloadSystemModule)
     includes(coroutineModule)
     includes(jsonModule)
-    includes(updaterModule)
+    if (BuildConfig.ENABLE_IN_APP_UPDATES) {
+        includes(updaterModule)
+    }
     includes(startUpModule)
 //    single {
 //        NetworkChecker(get())

@@ -150,7 +150,7 @@ class MainComponent(
     private val perHostSettingsManager: PerHostSettingsManager,
     private val applicationScope: CoroutineScope,
     private val appRepository: BaseAppRepository,
-    private val updateManager: UpdateManager,
+    updateManager: UpdateManager?,
     private val permissionManager: PermissionManager,
     private val languageManager: LanguageManager,
     private val themeManager: ThemeManager,
@@ -276,11 +276,9 @@ class MainComponent(
         serializer = null,
     ).subscribeAsStateFlow()
 
-    val updaterComponent = UpdateComponent(
-        childContext("updater"),
-        this,
-        updateManager,
-    )
+    val updaterComponent = updateManager?.let {
+        UpdateComponent(childContext("updater"), this, it)
+    }
 
     val stackNavigation = StackNavigation<ScreenConfig>()
     val stack = childStack(

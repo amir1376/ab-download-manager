@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import com.abdownloadmanager.UpdateManager
+import com.abdownloadmanager.android.BuildConfig
 import com.abdownloadmanager.android.pages.onboarding.permissions.PermissionManager
 import com.abdownloadmanager.android.util.activity.ABDMActivity
 import com.abdownloadmanager.android.util.activity.RetainedComponentContainer
@@ -54,7 +55,7 @@ class MainActivity : ABDMActivity() {
                 perHostSettingsManager = perHostSettingsManager,
                 applicationScope = applicationScope,
                 appRepository = appRepository,
-                updateManager = updateManager,
+                updateManager = if (BuildConfig.ENABLE_IN_APP_UPDATES) updateManager else null,
                 permissionManager = permissionManager,
                 languageManager = languageManager,
                 themeManager = themeManager,

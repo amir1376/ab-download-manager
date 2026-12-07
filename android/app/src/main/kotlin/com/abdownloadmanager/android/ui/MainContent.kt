@@ -148,9 +148,9 @@ fun MainContent(
             component = mainComponent.editDownloadSlot.rememberChild(),
             onDismiss = mainComponent::closeEditDownloadDialog,
         )
-        UpdaterSheet(
-            updaterComponent = mainComponent.updaterComponent,
-        )
+        mainComponent.updaterComponent?.let {
+            UpdaterSheet(updaterComponent = it)
+        }
         val isUiVisible = rememberIsUiVisible()
         LaunchedEffect(isUiVisible) {
             mainComponent.abdmAppManager.setNotificationsHandledInUi(isUiVisible)
