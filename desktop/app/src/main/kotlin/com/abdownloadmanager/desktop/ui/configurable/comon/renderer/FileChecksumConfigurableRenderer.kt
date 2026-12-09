@@ -20,11 +20,16 @@ import com.abdownloadmanager.desktop.ui.configurable.TitleAndDescription
 import com.abdownloadmanager.shared.ui.configurable.ConfigurableUiProps
 import com.abdownloadmanager.shared.ui.configurable.isConfigEnabled
 import com.abdownloadmanager.shared.ui.configurable.item.FileChecksumConfigurable
+import com.abdownloadmanager.shared.ui.configurable.item.withEditedText
+import com.abdownloadmanager.shared.ui.configurable.item.withPastedText
 import com.abdownloadmanager.shared.ui.widget.CheckBox
 import com.abdownloadmanager.shared.ui.widget.MyTextField
+import com.abdownloadmanager.shared.ui.widget.MyTextFieldIcon
 import com.abdownloadmanager.shared.ui.widget.Text
+import com.abdownloadmanager.shared.util.ClipboardUtil
 import com.abdownloadmanager.shared.util.FileChecksum
 import com.abdownloadmanager.shared.util.FileChecksumAlgorithm
+import com.abdownloadmanager.shared.util.ui.icon.MyIcons
 import ir.amirab.util.compose.resources.myStringResource
 
 object FileChecksumConfigurableRenderer : ConfigurableRenderer<FileChecksumConfigurable> {
@@ -75,13 +80,22 @@ object FileChecksumConfigurableRenderer : ConfigurableRenderer<FileChecksumConfi
                                 MyTextField(
                                     text = value.value,
                                     onTextChange = {
-                                        setValue(value.copy(value = it))
+                                        setValue(value.withEditedText(it))
                                     },
                                     shape = RectangleShape,
                                     textPadding = PaddingValues(4.dp),
                                     enabled = enabled,
                                     modifier = Modifier.weight(1f),
                                     placeholder = myStringResource(Res.string.file_checksum),
+                                    end = {
+                                        MyTextFieldIcon(
+                                            MyIcons.paste,
+                                            enabled = enabled,
+                                            contentDescription = myStringResource(Res.string.paste),
+                                        ) {
+                                            ClipboardUtil.read()?.let { setValue(value.withPastedText(it)) }
+                                        }
+                                    },
                                 )
                             }
                         }
