@@ -1,5 +1,6 @@
 package com.abdownloadmanager.desktop.cli.gui
 
+import com.abdownloadmanager.desktop.cli.gui.deeplink.DeepLink
 import com.abdownloadmanager.desktop.cli.gui.exit.Exit
 import com.abdownloadmanager.desktop.cli.gui.integration.Integration
 import com.abdownloadmanager.desktop.cli.gui.run.RunGui
@@ -13,6 +14,7 @@ class Gui : SuspendingCliktCommand("gui") {
         subcommands(RunGui())
         subcommands(Integration())
         subcommands(StartIfNotStarted())
+        subcommands(DeepLink())
         subcommands(Exit())
     }
 

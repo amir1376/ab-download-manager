@@ -6,6 +6,7 @@ package com.abdownloadmanager.desktop
 import com.abdownloadmanager.desktop.cli.Cli
 import com.abdownloadmanager.desktop.utils.EntryType
 import com.abdownloadmanager.desktop.utils.EntrypointInitializer
+import com.abdownloadmanager.shared.util.extractors.linkextractor.AppDeepLink
 import com.github.ajalt.clikt.command.main
 import kotlinx.coroutines.runBlocking
 
@@ -14,7 +15,17 @@ import kotlinx.coroutines.runBlocking
  */
 
 class DefaultAppLauncher {
+    fun getDeeplink(args: Array<String>): String? {
+        if (args.size == 1) {
+            return args[0].takeIf(AppDeepLink::isAppDeepLink)
+        }
+        return null
+    }
     suspend fun main(args: Array<String>) {
+        getDeeplink(args)?.let { uri ->
+            Cli().main(arrayOf(AppArguments.Commands.GUI, AppArguments.Commands.DEEPLINK, uri))
+            return
+        }
         /**
          * @see com.abdownloadmanager.desktop.cli.gui.run.RunGui
          */

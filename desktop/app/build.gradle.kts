@@ -203,6 +203,7 @@ installerPlugin {
         iconFile = project.file("icons/icon.ico")
         nsisTemplate = project.file("resources/installer/nsis-script-template.nsi")
         extraParams = mapOf(
+            "deeplink_scheme" to getAppDeeplinkSchema(),
             "native_messaging_host_binary_name" to nativeMessagingHostBinaryName,
             "cli_binary_name" to cliBinaryName,
             "app_publisher" to "abdownloadmanager.com",

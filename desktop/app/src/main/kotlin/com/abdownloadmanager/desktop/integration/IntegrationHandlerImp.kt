@@ -6,18 +6,16 @@ import com.abdownloadmanager.integration.IntegrationHandler
 import com.abdownloadmanager.integration.model.*
 import com.abdownloadmanager.shared.downloaderinui.BasicDownloadItem
 import com.abdownloadmanager.shared.downloaderinui.DownloaderInUiRegistry
-import com.abdownloadmanager.shared.pages.adddownload.AddDownloadCredentialsInUiProps
-import com.abdownloadmanager.shared.pages.adddownload.ImportOptions
-import com.abdownloadmanager.shared.pages.adddownload.SilentImportOptions
 import com.abdownloadmanager.shared.util.DownloadSystem
+import com.abdownloadmanager.shared.util.toAddDownloadCredentialsInUi
+import com.abdownloadmanager.shared.util.toAddDownloadIntegrationRequestInUi
 import ir.amirab.downloader.NewDownloadItemProps
 import ir.amirab.downloader.downloaditem.EmptyContext
-import ir.amirab.downloader.downloaditem.hls.HLSDownloadCredentials
-import ir.amirab.downloader.downloaditem.http.HttpDownloadCredentials
 import ir.amirab.downloader.queue.QueueManager
 import ir.amirab.downloader.utils.OnDuplicateStrategy
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+
 
 class IntegrationHandlerImp : IntegrationHandler, KoinComponent {
     val appComponent by inject<AppComponent>()
@@ -29,19 +27,8 @@ class IntegrationHandlerImp : IntegrationHandler, KoinComponent {
     override suspend fun addDownloadByGui(
         request: AddDownloadsFromIntegration
     ) {
-        val list = request.items
-        val options = request.options
         appComponent.externalCredentialComingIntoApp(
-            list.map {
-                convertToDownloadSystemCredentials(it)
-            },
-            options = ImportOptions(
-                silentImport = if (options.silentAdd) {
-                    SilentImportOptions(
-                        silentDownload = options.silentStart
-                    )
-                } else null
-            )
+            request.toAddDownloadIntegrationRequestInUi()
         )
     }
 
@@ -53,7 +40,7 @@ class IntegrationHandlerImp : IntegrationHandler, KoinComponent {
     }
 
     override suspend fun addDownload(task: NewDownloadTask): Long {
-        val addDownloaderInUiProps = convertToDownloadSystemCredentials(task.downloadSource)
+        val addDownloaderInUiProps = task.downloadSource.toAddDownloadCredentialsInUi()
         val downloaderInUi = downloaderInUiRegistry.getDownloaderOf(
             addDownloaderInUiProps.credentials
         ) ?: error("Downloader for ${addDownloaderInUiProps.credentials::class.qualifiedName} not found")
@@ -89,31 +76,4 @@ class IntegrationHandlerImp : IntegrationHandler, KoinComponent {
         return id
     }
 
-    companion object {
-        private fun convertToDownloadSystemCredentials(it: IDownloadCredentialsFromIntegration): AddDownloadCredentialsInUiProps {
-            val credentials = when (it) {
-                is HttpDownloadCredentialsFromIntegration -> {
-                    HttpDownloadCredentials(
-                        link = it.link,
-                        headers = it.headers,
-                        downloadPage = it.downloadPage,
-                    )
-                }
-
-                is HLSDownloadCredentialsFromIntegration -> {
-                    HLSDownloadCredentials(
-                        link = it.link,
-                        headers = it.headers,
-                        downloadPage = it.downloadPage,
-                    )
-                }
-            }
-            return AddDownloadCredentialsInUiProps(
-                credentials = credentials,
-                extraConfig = AddDownloadCredentialsInUiProps.Configs(
-                    suggestedName = it.suggestedName,
-                )
-            )
-        }
-    }
 }

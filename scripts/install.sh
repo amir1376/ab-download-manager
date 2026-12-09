@@ -115,6 +115,8 @@ get_arch() {
 }
 
 APP_NAME="ABDownloadManager"
+DESKTOP_ENTRY_ID="com.abdownloadmanager"
+DEEPLINK_SCHEME="abdm"
 PLATFORM="linux"
 ARCH="$(get_arch)" || exit 1
 EXT="tar.gz"
@@ -171,17 +173,18 @@ delete_old_version() {
 
 # --- Generate a .desktop file for the app
 generate_desktop_file() {
-    cat <<EOF > "$HOME/.local/share/applications/com.abdownloadmanager.desktop"
+    cat <<EOF > "$HOME/.local/share/applications/$DESKTOP_ENTRY_ID.desktop"
 [Desktop Entry]
 Name=AB Download Manager
 Comment=Manage and organize your download files better than before
 GenericName=Downloader
 Categories=Utility;Network;
-Exec="$BINARY_PATH"
+Exec="$BINARY_PATH" %u
 Icon=$ICON_PATH
 Terminal=false
 Type=Application
 StartupWMClass=com-abdownloadmanager-desktop-AppKt
+MimeType=x-scheme-handler/$DEEPLINK_SCHEME;
 EOF
 }
 

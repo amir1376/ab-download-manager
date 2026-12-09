@@ -82,7 +82,14 @@
                 android:name=".pages.add.AddDownloadActivity"
                 android:exported="true"
                 android:theme="@style/Theme.ABDownloadManager.Transparent"
-        />
+        >
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="abdm" android:host="add"/>
+            </intent-filter>
+        </activity>
 
         <activity
                 android:name=".pages.add.single.AddSingleDownloadActivity"

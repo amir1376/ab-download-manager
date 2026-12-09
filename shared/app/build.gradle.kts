@@ -3,6 +3,7 @@ import buildlogic.versioning.getAppDataDirName
 import buildlogic.versioning.getAppName
 import buildlogic.versioning.getAppVersionString
 import buildlogic.versioning.getApplicationPackageName
+import buildlogic.versioning.getAppDeeplinkSchema
 import buildlogic.versioning.getPrettifiedAppName
 
 
@@ -62,6 +63,8 @@ kotlin {
             api(libs.markdownRenderer.core)
             api(libs.compose.reorderable)
             api(libs.qrose.qr)
+            api(project(":integration:core"))
+            api(libs.uri.kmp)
         }
         androidMain {
             dependencies {
@@ -107,6 +110,10 @@ buildConfig {
     buildConfigField(
         "APP_NAME",
         provider { getAppName() }
+    )
+    buildConfigField(
+        "DEEPLINK_SCHEME",
+        provider { getAppDeeplinkSchema() }
     )
     buildConfigField(
         "PROJECT_WEBSITE",

@@ -44,18 +44,7 @@ data class AddDownloadsFromIntegration(
 ) {
     companion object {
         fun createFromRequest(json: Json, jsonData: String): AddDownloadsFromIntegration {
-            return try {
-                json.decodeFromString<AddDownloadsFromIntegration>(jsonData)
-            } catch (_: SerializationException) {
-                // TODO Remove this after a while
-                AddDownloadsFromIntegration(
-                    items = json.decodeFromString<List<HttpDownloadCredentialsFromIntegration>>(jsonData),
-                    AddDownloadOptionsFromIntegration(
-                        silentAdd = false,
-                        silentStart = false,
-                    )
-                )
-            }
+            return json.decodeFromString<AddDownloadsFromIntegration>(jsonData)
         }
     }
 }

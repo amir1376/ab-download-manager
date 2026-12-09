@@ -26,6 +26,7 @@ data class AppArguments(
         const val RUN = "run"
         const val EXIT = "exit"
         const val START_IF_NOT_STARTED = "start-if-not-started"
+        const val DEEPLINK = "deeplink"
     }
     object Args {
         const val BACKGROUND = "--background"

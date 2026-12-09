@@ -11,13 +11,13 @@ fun Project.getAppVersion(): Version {
 fun Project.getAppVersionString(): String {
     return rootProject.version.toString()
 }
+
 fun Version.convertToVersionCode(): Int {
     require(major in 0..1023) { "Major must be 0..1023" }
     require(minor in 0..1023) { "Minor must be 0..1023" }
     require(patch in 0..511) { "Patch must be 0..511" }
 
-    return (major shl 19) or
-            (minor shl 9)  or
+    return (major shl 19) or (minor shl 9) or
             patch
 }
 
@@ -28,12 +28,17 @@ fun Project.getAppName(): String {
 fun Project.getPrettifiedAppName(): String {
     return "AB Download Manager"
 }
+
 fun Project.getAppDataDirName(): String {
     return ".abdm"
 }
 
 fun Project.getApplicationPackageName(): String {
     return "com.abdownloadmanager"
+}
+
+fun Project.getAppDeeplinkSchema(): String {
+    return "abdm"
 }
 
 fun Project.getAppVersionStringForPackaging(targetFormat: TargetFormat? = null): String {

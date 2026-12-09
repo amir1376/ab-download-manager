@@ -13,3 +13,13 @@ fun String.toSingleLine(): String {
     }
 
 }
+
+fun String?.toUnstrictBoolean(): Boolean {
+    if (this == null) return false
+    return lowercase() in listOf(
+        "true",
+        "1",
+        "yes",
+        "y",
+    )
+}
