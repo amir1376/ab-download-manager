@@ -13,10 +13,12 @@ import com.abdownloadmanager.shared.util.rememberResponsiveDialogState
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.android.pages.directorypicker.rememberAndroidDirectoryPickerLauncher
 import com.abdownloadmanager.shared.ui.widget.MyTextFieldIcon
@@ -298,9 +300,11 @@ private fun OptionalWithLabel(
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
-                modifier = Modifier.clickable {
-                    setEnabled(!enabled)
-                },
+                modifier = Modifier.toggleable(
+                    value = enabled,
+                    role = Role.Checkbox,
+                    onValueChange = setEnabled,
+                ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 CheckBox(enabled, setEnabled, size = 16.dp)

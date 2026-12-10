@@ -11,6 +11,11 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 
 fun Modifier.myCombinedClickable(
     onClick: ((offset: Offset) -> Unit)? = null,
@@ -38,9 +43,21 @@ fun Modifier.myCombinedClickable(
             onLongPress = onLongClick,
             onDoubleTap = onDoubleClick
         )
-    }.let {
-        if (interactionSource != null && indication != null) {
-            it.indication(interactionSource, indication)
-        } else it
     }
+        .let {
+            if (interactionSource != null && indication != null) {
+                it.indication(interactionSource, indication)
+            } else it
+        }
+        .semantics(mergeDescendants = true) {
+            role = Role.Button
+            onClick {
+                onClick?.invoke(Offset.Zero)
+                onClick != null
+            }
+            onLongClick {
+                onLongClick?.invoke(Offset.Zero)
+                onLongClick != null
+            }
+        }
 }

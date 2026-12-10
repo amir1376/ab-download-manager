@@ -35,6 +35,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.android.pages.home.sections.sort.DownloadSortBy
 import com.abdownloadmanager.resources.Res
@@ -325,7 +329,7 @@ private fun MainBottonNavigationItem(
                         }
                     )
                 )
-                .clickable(onClick = onClick)
+                .clickable(role = Role.Button, onClick = onClick)
                 .padding(BottomNavigationConstants.DEFAULT_ICON_PADDING.dp)
                 .size(BottomNavigationConstants.DEFAULT_ICON_SIZE.dp)
         )
@@ -345,7 +349,10 @@ private fun BottonNavigationItem(
             icon = icon,
             contentDescription = contentDescription.rememberString(),
             modifier = Modifier
-                .clickable(onClick = onClick)
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics {
+                    selected = isSelected
+                }
                 .padding(BottomNavigationConstants.DEFAULT_ICON_PADDING.dp)
                 .size(BottomNavigationConstants.DEFAULT_ICON_SIZE.dp)
         )
@@ -391,9 +398,24 @@ private fun SortIndicator(
     val totalIcon = BottomNavigationConstants.DEFAULT_ICON_SIZE
     val iconSize = (totalIcon * 0.7)
     val sortDirectionSize = totalIcon - iconSize
+
+    val sortByLabel = myStringResource(Res.string.sort_by)
+    val cellNameLabel = sort.cell.name.rememberString()
+    val sortDirectionLabel = myStringResource(
+        if (sort.isAscending()) {
+            Res.string.ascending
+        } else {
+            Res.string.descending
+        }
+    )
+
     Box(
         modifier
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick, role = Role.Button)
+            .semantics {
+                selected = isSelected
+                contentDescription = "$sortByLabel: $cellNameLabel, $sortDirectionLabel"
+            }
     ) {
         Column(
             Modifier

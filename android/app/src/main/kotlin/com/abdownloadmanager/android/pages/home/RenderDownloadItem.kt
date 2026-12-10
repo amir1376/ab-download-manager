@@ -15,6 +15,9 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.shared.singledownloadpage.createStatusStringWithReason
 import com.abdownloadmanager.shared.ui.widget.CheckBox
@@ -75,7 +78,11 @@ fun RenderDownloadItem(
                     .combinedClickable(
                         onClick = onClick,
                         onLongClick = onLongClick,
+                        role = Role.Button,
                     )
+                    .semantics {
+                        checked?.let { selected = it }
+                    }
                     .padding(16.dp)
             ) {
                 Row(

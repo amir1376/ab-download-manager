@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.android.pages.home.HomeComponent
@@ -36,6 +38,7 @@ import com.abdownloadmanager.shared.ui.widget.sort.SortIndicatorMode
 import com.abdownloadmanager.shared.ui.widget.sort.isDescending
 import com.abdownloadmanager.shared.ui.widget.sort.toSortIndicatorMode
 import com.abdownloadmanager.shared.ui.widget.sort.next
+import com.abdownloadmanager.shared.util.EmptyStringSource
 import com.abdownloadmanager.shared.util.div
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
 import com.abdownloadmanager.shared.util.ui.myColors
@@ -43,6 +46,9 @@ import com.abdownloadmanager.shared.util.ui.theme.myShapes
 import com.abdownloadmanager.shared.util.ui.theme.mySpacings
 import com.abdownloadmanager.shared.util.ui.theme.myTextSizes
 import com.abdownloadmanager.shared.util.ui.widget.MyIcon
+import ir.amirab.util.compose.IconSource
+import ir.amirab.util.compose.StringSource
+import ir.amirab.util.compose.asStringSource
 import ir.amirab.util.compose.modifiers.hijackClick
 import ir.amirab.util.compose.resources.myStringResource
 import ir.amirab.util.ifThen
@@ -104,7 +110,11 @@ fun RenderSortMenu(
                                     )
                                 )
                             },
-                            Modifier.fillMaxWidth(),
+                            Modifier
+                                .fillMaxWidth()
+                                .semantics {
+                                    selected = isSelected
+                                },
                         )
                     }
                 }
@@ -156,16 +166,30 @@ private fun SortItem(
 
 @Composable
 fun RenderSortIndicatorMode(sortIndicatorMode: SortIndicatorMode) {
-    val icon = when (sortIndicatorMode) {
-        SortIndicatorMode.None -> null
-        SortIndicatorMode.Ascending -> MyIcons.sortUp
-        SortIndicatorMode.Descending -> MyIcons.sortDown
+    val icon: IconSource?
+    val contentDescription: StringSource
+    when (sortIndicatorMode) {
+        SortIndicatorMode.None -> {
+            icon = null
+            contentDescription = EmptyStringSource
+        }
+
+        SortIndicatorMode.Ascending -> {
+            icon = MyIcons.sortUp
+            contentDescription = Res.string.ascending.asStringSource()
+        }
+
+        SortIndicatorMode.Descending -> {
+            icon = MyIcons.sortDown
+            contentDescription = Res.string.descending.asStringSource()
+        }
     }
+
     icon?.let {
         MyIcon(
-            it,
-            null,
-            Modifier
+            icon = it,
+            contentDescription = contentDescription.rememberString(),
+            modifier = Modifier
                 .size(16.dp)
                 .alpha(0.75f)
         )
