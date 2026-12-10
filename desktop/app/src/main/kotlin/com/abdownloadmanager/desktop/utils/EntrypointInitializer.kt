@@ -3,6 +3,7 @@ package com.abdownloadmanager.desktop.utils
 import com.abdownloadmanager.desktop.AppArguments
 import com.abdownloadmanager.desktop.NativeExtractor
 import com.abdownloadmanager.shared.util.schemakt.initializeForABDM
+import dev.nucleusframework.core.runtime.NativeLibraryLoader.CACHE_DIR_PROPERTY
 import io.github.amir1376.schemakt.Schema
 import io.github.vinceglb.filekit.FileKit
 import ir.amirab.util.guardedEntry
@@ -27,16 +28,19 @@ object EntrypointInitializer {
                 )
             }
             AppProperties.boot(AppInfo.definedPaths.appPropertiesFile)
-
+            NativeExtractor.init(
+                cacheDir = AppInfo.definedPaths.nativeCacheDir
+            )
+            System.setProperty(
+                CACHE_DIR_PROPERTY,
+                AppInfo.definedPaths.nativeCacheDir.resolve("nucleus").toString()
+            )
             // FileKit is currently only used for file and directory pickers.
             // Its initialization has no effect, but we keep it here for future-proofing.
             FileKit.init(
                 appId = AppInfo.packageName,
                 filesDir = AppInfo.definedPaths.configDir.toFile(),
                 cacheDir = AppInfo.definedPaths.systemDir.toFile(),
-            )
-            NativeExtractor.init(
-                cacheDir = AppInfo.definedPaths.nativeCacheDir
             )
 
             AppLogger.init(

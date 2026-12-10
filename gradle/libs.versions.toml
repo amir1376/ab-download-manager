@@ -20,23 +20,22 @@ arrow = "2.3.0.1"
 datastore = "1.3.0"
 aboutLibraries = "15.3.0"
 jna = "5.19.1"
-dbus-java = "5.2.0"
+dbus-java = "5.2.2"
 datetime = "0.8.0"
 fileKit = "0.17.1"
 reorderable = "3.1.0"
 semver = "3.1.0"
 jgit = "7.8.1.202611041320-r"
-kotlinFileWatcher = "1.4.0"
+kotlinFileWatcher = "1.5.2"
 markdownRenderer = "0.46.0"
 proxyVole = "2.0.2"
-jbrApi = "1.10.1"
+jbrApi = "1.12.0"
 gradleVersions = "0.67.0"
 handlebars = "4.5.8"
-composeNativeTray = "2.1.7"
-nucleus = "2.5.18"
+nucleus = "3.0.5"
 autoServiceKsp = "1.2.0"
 autoService = "1.1.1"
-kermit = "2.2.0"
+kermit = "2.2.1"
 agp = "9.3.3"
 androidx-core = "1.19.1"
 androidx-activity-compose = "1.13.0"
@@ -158,7 +157,7 @@ zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
 uri-kmp = { module = "com.eygraber:uri-kmp", version.ref = "uriKmp" }
 
-composeNativeTray = { module = "dev.nucleusframework:composenativetray", version.ref = "composeNativeTray" }
+composeNativeTray = { module = "dev.nucleusframework:nucleus.tray", version.ref = "nucleus" }
 nucleus-plugin = { module = "dev.nucleusframework:dev.nucleusframework.gradle.plugin", version.ref = "nucleus" }
 nucleus-aot = { module = "dev.nucleusframework:nucleus.aot-runtime", version.ref = "nucleus" }
 nucleus-darkmodeDetector = { module = "dev.nucleusframework:nucleus.darkmode-detector", version.ref = "nucleus" }

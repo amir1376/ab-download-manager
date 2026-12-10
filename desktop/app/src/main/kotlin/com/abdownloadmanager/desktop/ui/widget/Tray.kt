@@ -3,8 +3,8 @@ package com.abdownloadmanager.desktop.ui.widget
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import dev.nucleusframework.composenativetray.menu.api.ComposableTrayMenuScope
-import dev.nucleusframework.composenativetray.tray.api.Tray
+import dev.nucleusframework.tray.menu.ComposableTrayMenuScope
+import dev.nucleusframework.tray.Tray
 import ir.amirab.util.compose.IconSource
 import ir.amirab.util.compose.action.MenuItem
 import ir.amirab.util.platform.Platform
