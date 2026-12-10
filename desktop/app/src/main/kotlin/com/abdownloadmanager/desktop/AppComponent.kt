@@ -21,6 +21,7 @@ import com.abdownloadmanager.desktop.storage.PageStatesStorage
 import com.abdownloadmanager.desktop.ui.widget.MessageDialogModel
 import com.abdownloadmanager.desktop.utils.IntegrationPortBroadcaster
 import com.abdownloadmanager.integration.Integration
+import com.abdownloadmanager.integration.IntegrationHandler
 import com.abdownloadmanager.integration.IntegrationResult
 import com.abdownloadmanager.resources.Res
 import com.abdownloadmanager.shared.downloaderinui.DownloaderInUiRegistry
@@ -117,6 +118,7 @@ class AppComponent(
     private val queueManager: QueueManager by inject()
     private val defaultCategories: DefaultCategories by inject()
     private val integration: Integration by inject()
+    private val integrationHandler: IntegrationHandler by inject()
     private val perHostSettingsManager: PerHostSettingsManager by inject()
     val iconFromUriResolver: IIconResolver by inject()
     val updaterManager: UpdateManager by inject()
@@ -814,8 +816,9 @@ class AppComponent(
         scope.launch {
             AddDownloadDeepLink
                 .extractRequest(json, uri)
-                ?.toAddDownloadIntegrationRequestInUi()
-                ?.let(::externalCredentialComingIntoApp)
+                ?.let {
+                    integrationHandler.addDownloadByGui(it)
+                }
         }
     }
 

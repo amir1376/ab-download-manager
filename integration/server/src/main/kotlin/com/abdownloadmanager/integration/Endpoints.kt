@@ -62,6 +62,7 @@ internal fun Application.setupRouting(
                         AddDownloadsFromIntegration(
                             newImportRequest.items,
                             newImportRequest.options,
+                            newImportRequest.requestId,
                         )
                     )
                 }

@@ -40,7 +40,9 @@ data class AddDownloadOptionsFromIntegration(
 @Serializable
 data class AddDownloadsFromIntegration(
     val items: List<IDownloadCredentialsFromIntegration>,
-    val options: AddDownloadOptionsFromIntegration = AddDownloadOptionsFromIntegration()
+    val options: AddDownloadOptionsFromIntegration = AddDownloadOptionsFromIntegration(),
+    // the same id is sent on every transport attempt of one request, used to ignore repeats
+    val requestId: String? = null,
 ) {
     companion object {
         fun createFromRequest(json: Json, jsonData: String): AddDownloadsFromIntegration {

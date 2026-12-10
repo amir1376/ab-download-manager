@@ -15,7 +15,9 @@ import ir.amirab.downloader.queue.QueueManager
 import ir.amirab.downloader.utils.OnDuplicateStrategy
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import java.util.concurrent.ConcurrentHashMap
 
+private const val REQUEST_ID_TTL_MS = 5 * 60 * 1000L
 
 class IntegrationHandlerImp : IntegrationHandler, KoinComponent {
     val appComponent by inject<AppComponent>()
@@ -24,9 +26,22 @@ class IntegrationHandlerImp : IntegrationHandler, KoinComponent {
     val appSettings by inject<AppRepository>()
     private val downloaderInUiRegistry by inject<DownloaderInUiRegistry>()
 
+    private val recentRequestIds = ConcurrentHashMap<String, Long>()
+
+    // atomically records the id, returns true if it was already seen recently
+    private fun isDuplicateRequest(requestId: String?): Boolean {
+        if (requestId == null) return false
+        val now = System.currentTimeMillis()
+        recentRequestIds.values.removeIf { now - it > REQUEST_ID_TTL_MS }
+        return recentRequestIds.putIfAbsent(requestId, now) != null
+    }
+
     override suspend fun addDownloadByGui(
         request: AddDownloadsFromIntegration
     ) {
+        if (isDuplicateRequest(request.requestId)) {
+            return
+        }
         appComponent.externalCredentialComingIntoApp(
             request.toAddDownloadIntegrationRequestInUi()
         )
