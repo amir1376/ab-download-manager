@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -159,6 +160,7 @@ fun SelectionControlButton(
                 enabled = enabled,
                 indication = LocalIndication.current,
                 interactionSource = interactionSource,
+                role = Role.Button,
                 onClick = onClick,
             )
             .padding(padding)

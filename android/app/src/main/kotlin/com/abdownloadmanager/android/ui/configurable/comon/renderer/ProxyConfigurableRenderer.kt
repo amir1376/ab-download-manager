@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
 import com.abdownloadmanager.android.ui.configurable.ConfigTemplate
 import com.abdownloadmanager.android.ui.configurable.ConfigurableSheet
 import com.abdownloadmanager.android.ui.configurable.NextIcon
@@ -407,9 +409,11 @@ object ProxyConfigurableRenderer : ConfigurableRenderer<ProxyConfigurable> {
             modifier = Modifier.Companion,
             title = {
                 Row(
-                    modifier = Modifier.clickable {
-                        setUseAuth(!useAuth)
-                    }
+                    modifier = Modifier.toggleable(
+                        value = useAuth,
+                        role = Role.Checkbox,
+                        onValueChange = setUseAuth,
+                    )
                 ) {
                     CheckBox(
                         value = useAuth,

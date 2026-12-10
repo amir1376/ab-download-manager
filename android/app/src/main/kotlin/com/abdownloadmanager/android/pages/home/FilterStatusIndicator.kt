@@ -15,16 +15,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.abdownloadmanager.resources.Res
 import com.abdownloadmanager.shared.ui.widget.Text
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
 import com.abdownloadmanager.shared.util.ui.theme.myTextSizes
 import com.abdownloadmanager.shared.util.ui.widget.MyIcon
 import ir.amirab.util.compose.IconSource
 import ir.amirab.util.compose.modifiers.autoMirror
+import ir.amirab.util.compose.resources.myStringResource
 
 
 @Composable
@@ -36,10 +41,16 @@ fun FilterStatusIndicator(
     onClick: () -> Unit,
 ) {
     val filter = component.filterState
+    val categoriesLabel = myStringResource(Res.string.categories)
     val categoryName = filter.typeCategoryFilter?.name
+    val statusName = filterMode.downloadStatus.name.rememberString()
     Box(
         modifier = modifier
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                selected = isSelected
+                contentDescription = listOfNotNull(categoriesLabel, statusName, categoryName).joinToString(", ")
+            }
     ) {
         StatusFilterSideButton(
             icon = MyIcons.back,
@@ -102,9 +113,15 @@ fun QueueIndicator(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
+    val queuesLabel = myStringResource(Res.string.queues)
+    val queueName = filterMode.queue.name
     Box(
         modifier = modifier
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                selected = isSelected
+                contentDescription = listOf(queuesLabel, queueName).joinToString(", ")
+            }
             .fillMaxSize()
     ) {
         Text(

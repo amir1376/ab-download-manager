@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.android.storage.BrowserBookmark
@@ -89,7 +90,8 @@ fun BookmarkList(
                             .heightIn(mySpacings.thumbSize)
                             .combinedClickable(
                                 onLongClick = { onRequestEditBookmark(bookmark) },
-                                onClick = { onBookmarkClick(bookmark) }
+                                onClick = { onBookmarkClick(bookmark) },
+                                role = Role.Button,
                             )
                             .padding(vertical = 8.dp, horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,

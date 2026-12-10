@@ -17,6 +17,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.resources.Res
@@ -109,8 +112,12 @@ private fun RenderAddDownloadItem(
                 },
                 onLongClick = {
                     onLongPress()
-                }
+                },
+                role = Role.Button,
             )
+            .semantics {
+                selected = isSelected
+            }
             .padding(itemPadding)
 
     ) {
