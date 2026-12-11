@@ -14,6 +14,26 @@
 
 ### Security
 
+## 1.12.0
+
+### Added
+
+- Android can now capture downloads from external browsers using the official browser extension (#1585)
+- Added DeepLink support (#1585)
+- Added support for closing the focused window with `Cmd + W` on macOS (#1568)
+
+### Fixed
+
+- Prevented download file corruption when storage is disconnected during a download (#1575)
+- Fixed a crash when using `Open With` on Linux (#1572)
+- Prevented duplicate `Add Downloads` dialogs from appearing in browser integration
+
+### Improved
+
+- Improved accessibility on Android (#1587)
+- Updated translations
+- Improved checksum input handling (#1586)
+
 ## 1.11.4
 
 ### Fixed
