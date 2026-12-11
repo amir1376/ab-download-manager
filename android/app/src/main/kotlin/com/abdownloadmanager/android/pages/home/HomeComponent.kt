@@ -106,7 +106,7 @@ class HomeComponent(
     defaultCategories: DefaultCategories,
     fileIconProvider: FileIconProvider,
     downloaderInUiRegistry: DownloaderInUiRegistry,
-    private val updateComponent: UpdateComponent,
+    private val updateComponent: UpdateComponent?,
     private val homePageStorage: HomePageStorage,
 ) : BaseHomeComponent(
     componentContext,
@@ -375,7 +375,9 @@ class HomeComponent(
             +createOpenTranslatorsPageAction(opeTranslatorsPageManager = translatorsPageManager)
             +donate
             separator()
-            +createCheckForUpdateAction(updateComponent)
+            updateComponent?.let {
+                +createCheckForUpdateAction(it)
+            }
             +createOpenAboutPage(aboutPageManager)
         }
     }
