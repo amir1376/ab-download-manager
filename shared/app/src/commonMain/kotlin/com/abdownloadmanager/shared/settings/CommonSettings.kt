@@ -590,6 +590,18 @@ object CommonSettings {
         )
     }
 
+    fun autoStartQueuesOnStartupConfig(appSettings: BaseAppSettingsStorage): BooleanConfigurable {
+        return BooleanConfigurable(
+            title = Res.string.settings_auto_start_queues_on_startup.asStringSource(),
+            description = Res.string.settings_auto_start_queues_on_startup_description.asStringSource(),
+            backedBy = appSettings.autoStartQueuesOnStartup,
+            renderMode = BooleanConfigurable.RenderMode.Switch,
+            describe = {
+                it.asToggledStringSource()
+            }
+        )
+    }
+
     fun playSoundNotification(appSettings: BaseAppSettingsStorage): BooleanConfigurable {
         return BooleanConfigurable(
             title = Res.string.settings_notification_sound.asStringSource(),

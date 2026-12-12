@@ -63,6 +63,7 @@ class AndroidSettingsComponent(
             ConfigurableGroup(
                 nestedConfigurable = listOf(
                     CommonSettings.autoStartConfig(appSettings),
+                    CommonSettings.autoStartQueuesOnStartupConfig(appSettings),
 //                            DesktopSettings.useSystemTray(appSettings),
                 )
             ),

@@ -59,6 +59,7 @@ object BaseAppSettingsDefinition {
             .max(DownloadSettings.MAX_ALLOWED_MIN_PART_SIZE)
             .catch(PlatformDefaultSettings::minPartSize)
         prop(IAppSettingsModel::autoStartOnBoot) bind S.boolean().catch(PlatformDefaultSettings::autoStartOnBoot)
+        prop(IAppSettingsModel::autoStartQueuesOnStartup) bind S.boolean().catch(PlatformDefaultSettings::autoStartQueuesOnStartup)
         prop(IAppSettingsModel::notificationSound) bind S.boolean().catch(PlatformDefaultSettings::notificationSound)
         prop(IAppSettingsModel::generalNotificationSound) bind S.string()
             .catch(PlatformDefaultSettings::generalNotificationSound)

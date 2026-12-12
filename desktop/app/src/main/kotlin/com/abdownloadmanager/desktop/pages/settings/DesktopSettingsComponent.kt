@@ -94,6 +94,7 @@ class DesktopSettingsComponent(
                     ConfigurableGroup(
                         nestedConfigurable = listOf(
                             CommonSettings.autoStartConfig(appSettings),
+                            CommonSettings.autoStartQueuesOnStartupConfig(appSettings),
                             DesktopSettings.useSystemTray(appSettings),
                         )
                     ),

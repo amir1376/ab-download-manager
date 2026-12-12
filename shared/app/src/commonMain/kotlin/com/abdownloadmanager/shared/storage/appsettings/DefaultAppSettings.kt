@@ -31,6 +31,7 @@ abstract class DefaultAppSettings {
     open val speedLimit: Long get() = 256 * 1024
     open val minPartSize: Long get() = DownloadSettings.DEFAULT_MIN_PART_SIZE
     open val autoStartOnBoot: Boolean get() = true
+    open val autoStartQueuesOnStartup: Boolean get() = false
     open val notificationSound: Boolean get() = true
     open val generalNotificationSound: String get() = ""
     open val successNotificationSound: String get() = ""

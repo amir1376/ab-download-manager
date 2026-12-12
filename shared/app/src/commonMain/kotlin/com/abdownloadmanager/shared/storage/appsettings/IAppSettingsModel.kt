@@ -31,6 +31,7 @@ interface IAppSettingsModel {
     val speedLimit: Long
     val minPartSize: Long
     val autoStartOnBoot: Boolean
+    val autoStartQueuesOnStartup: Boolean
     val notificationSound: Boolean
     val generalNotificationSound: String
     val errorNotificationSound: String

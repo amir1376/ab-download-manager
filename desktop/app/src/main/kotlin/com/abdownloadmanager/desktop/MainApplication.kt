@@ -2,6 +2,7 @@ package com.abdownloadmanager.desktop
 
 import com.abdownloadmanager.desktop.di.Di
 import com.abdownloadmanager.desktop.repository.AppRepository
+import com.abdownloadmanager.desktop.storage.AppSettingsStorage
 import com.abdownloadmanager.desktop.ui.Ui
 import com.abdownloadmanager.desktop.utils.GlobalAppExceptionHandler
 import com.abdownloadmanager.desktop.nativemessaging.NativeMessaging
@@ -22,6 +23,7 @@ import org.koin.core.component.inject
 class MainApplication : AutoCloseable,
     KoinComponent {
     private val downloadSystem: DownloadSystem by inject()
+    private val appSettings: AppSettingsStorage by inject()
     private val appRepository: AppRepository by inject()
     private val integration: Integration by inject()
     private val previousVersion: PreviousVersion by inject()
@@ -44,6 +46,9 @@ class MainApplication : AutoCloseable,
                 appRepository.boot()
                 integration.boot()
                 downloadSystem.boot()
+                if (appSettings.autoStartQueuesOnStartup.value) {
+                    downloadSystem.queueManager.queues.value.forEach { it.start() }
+                }
                 previousVersion.boot()
                 keepAwakeManager.boot()
                 //waiting for compose kmp to add multi launcher to nativeDistributions,the PR is already exists but not merger
