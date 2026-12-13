@@ -35,13 +35,27 @@ data class FileChecksum(
 
     companion object {
         fun fromString(string: String): FileChecksum {
-            val segments = string.split(":")
+            // Split on the first colon only: users often paste the format
+            // shown on GitHub release pages ("sha256:<hex>") as the value,
+            // which would otherwise produce "SHA-256:sha256:<hex>" and
+            // break parsing (see issue #1558).
+            val segments = string.split(":", limit = 2)
             require(segments.size == 2) {
                 "Invalid checksum string: $string it should be in format algorithm:value"
             }
+            var value = segments[1].trim()
+            // Strip a redundant algorithm prefix inside the value, e.g.
+            // "sha256:<hex>", "SHA-256:<hex>" or "md5:<hex>".
+            val prefix = value.substringBefore(":", "")
+            if (prefix.isNotEmpty() && prefix.length < value.length) {
+                val normalized = prefix.replace("-", "").uppercase()
+                if (normalized in setOf("MD5", "SHA1", "SHA256", "SHA512")) {
+                    value = value.substringAfter(":").trim()
+                }
+            }
             return FileChecksum(
-                algorithm = segments[0],
-                value = segments[1],
+                algorithm = segments[0].trim(),
+                value = value,
             )
         }
 
