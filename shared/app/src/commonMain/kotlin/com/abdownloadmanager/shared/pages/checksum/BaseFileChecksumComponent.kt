@@ -87,7 +87,11 @@ open class BaseFileChecksumComponent(
         setState {
             it.copy(
                 items = downloadItems.map { downloadItem ->
-                    val savedChecksum = FileChecksum.Companion.fromNullableString(downloadItem.fileChecksum)
+                    // A malformed stored value must not take down the whole
+                    // page: render the row (so it stays editable) instead.
+                    val savedChecksum = runCatching {
+                        FileChecksum.Companion.fromNullableString(downloadItem.fileChecksum)
+                    }.getOrNull()
                     DownloadItemWithChecksum(
                         downloadItem = downloadItem,
                         checksumStatus = ChecksumStatus.Waiting,
@@ -246,7 +250,7 @@ open class BaseFileChecksumComponent(
 
     private fun getChecksumAlgorithmForItem(downloadItem: IDownloadItem): String {
         return downloadItem.fileChecksum?.let {
-            FileChecksum.Companion.fromString(it).algorithm
+            runCatching { FileChecksum.Companion.fromString(it).algorithm }.getOrNull()
         } ?: selectedDefaultAlgorithm.value.algorithm
     }
 
