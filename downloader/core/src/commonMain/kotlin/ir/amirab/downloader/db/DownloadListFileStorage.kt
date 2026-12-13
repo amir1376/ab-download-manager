@@ -48,6 +48,9 @@ class DownloadListFileStorage(
     private val addLock = Mutex()
     override suspend fun add(item: IDownloadItem) {
         withContext(Dispatchers.IO) {
+            // The folder may not exist yet on a fresh profile if it was
+            // registered after foldersRegistry.boot() ran (issue #1574).
+            downloadListFolder.mkdirs()
             addLock.withLock {
                 fileLocks.withLock(item.id) {
                     fileSaver.writeObject(getDownloadItemFile(item.id), item)
@@ -95,12 +98,16 @@ class DownloadListFileStorage(
     }
 
     private fun getLastIdFromFiles(): Long {
-        return downloadListFolder.listFiles()!!.filter {
-            it.name.endsWith(".json") && it.isFile
-        }.maxOfOrNull {
-            it.name
-                .substring(0, it.name.length - ".json".length)
-                .toLong()
-        } ?: -1L
+        // listFiles() returns null when the folder does not exist yet
+        // (fresh profile); that must never crash adding a download.
+        downloadListFolder.mkdirs()
+        return downloadListFolder.listFiles()
+            ?.filter { it.name.endsWith(".json") && it.isFile }
+            ?.mapNotNull {
+                it.name
+                    .substring(0, it.name.length - ".json".length)
+                    .toLongOrNull()
+            }
+            ?.maxOrNull() ?: -1L
     }
 }
