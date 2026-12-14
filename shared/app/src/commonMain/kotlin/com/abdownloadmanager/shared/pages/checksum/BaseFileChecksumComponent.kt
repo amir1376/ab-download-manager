@@ -22,8 +22,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import kotlin.properties.Delegates
 
 open class BaseFileChecksumComponent(
@@ -40,7 +38,7 @@ open class BaseFileChecksumComponent(
 
     private val isChecking = MutableStateFlow(false)
     private val selectedDefaultAlgorithm: MutableStateFlow<FileChecksumAlgorithm> =
-        MutableStateFlow(FileChecksumAlgorithm.Companion.default())
+        MutableStateFlow(FileChecksumAlgorithm.default())
 
     fun onAlgorithmChange(algorithm: FileChecksumAlgorithm) {
         this.selectedDefaultAlgorithm.update { algorithm }
@@ -87,7 +85,9 @@ open class BaseFileChecksumComponent(
         setState {
             it.copy(
                 items = downloadItems.map { downloadItem ->
-                    val savedChecksum = FileChecksum.Companion.fromNullableString(downloadItem.fileChecksum)
+                    val savedChecksum = runCatching {
+                        FileChecksum.fromNullableString(downloadItem.fileChecksum)
+                    }.getOrNull()
                     DownloadItemWithChecksum(
                         downloadItem = downloadItem,
                         checksumStatus = ChecksumStatus.Waiting,
@@ -212,7 +212,7 @@ open class BaseFileChecksumComponent(
                 }
             )
             val newStatus = compareHashes(
-                FileChecksum.Companion.fromNullableString(item.fileChecksum),
+                FileChecksum.fromNullableString(item.fileChecksum),
                 FileChecksum(algorithm, hash),
             )
             scope.launch {
@@ -245,9 +245,9 @@ open class BaseFileChecksumComponent(
     }
 
     private fun getChecksumAlgorithmForItem(downloadItem: IDownloadItem): String {
-        return downloadItem.fileChecksum?.let {
-            FileChecksum.Companion.fromString(it).algorithm
-        } ?: selectedDefaultAlgorithm.value.algorithm
+        return runCatching {
+            FileChecksum.fromNullableString(downloadItem.fileChecksum)
+        }.getOrNull()?.algorithm ?: selectedDefaultAlgorithm.value.algorithm
     }
 
     private fun updateItem(id: Long, updater: (DownloadItemWithChecksum) -> DownloadItemWithChecksum) {

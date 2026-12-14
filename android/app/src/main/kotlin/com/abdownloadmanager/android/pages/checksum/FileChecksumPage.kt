@@ -105,6 +105,7 @@ fun ItemsToBeChecked(
     val dividerColor = myColors.onBackground / 0.5f
     val collectAsState by component.state.collectAsState()
     var currentEditingItem: DownloadItemWithChecksum? by remember { mutableStateOf(null) }
+    val isCheckingStarted = collectAsState.isChecking
     LazyColumn(
         modifier = modifier
     ) {
@@ -112,6 +113,7 @@ fun ItemsToBeChecked(
             val isFirstItem = index == 0
             RenderDownloadItemWithChecksum(
                 item = item,
+                isCheckingStarted = isCheckingStarted,
                 iconProvider = component.iconProvider,
                 onRequestUpdateChecksum = {
                     currentEditingItem = item
@@ -215,7 +217,7 @@ private fun Actions(
 
 private data object FileChecksumTableCellRenderers {
     @Composable
-    fun RenderStatus(item: DownloadItemWithChecksum) {
+    fun RenderStatus(item: DownloadItemWithChecksum, isCheckingStarted: Boolean) {
         when (val status = item.checksumStatus) {
             is ChecksumStatus.Checking -> {
                 RenderCheckingStatus(status.percent)
@@ -240,7 +242,7 @@ private data object FileChecksumTableCellRenderers {
             }
 
             ChecksumStatus.Waiting -> {
-                RenderWaitingStatus()
+                RenderWaitingStatus(isCheckingStarted = isCheckingStarted)
             }
         }
     }
@@ -463,9 +465,13 @@ private data object FileChecksumTableCellRenderers {
     }
 
     @Composable
-    private fun RenderWaitingStatus() {
+    private fun RenderWaitingStatus(isCheckingStarted: Boolean) {
         Row {
-            SimpleText("${myStringResource(Res.string.waiting)} ${rememberDotLoading()}")
+            val dotLoading = rememberDotLoading()
+            val text = myStringResource(Res.string.waiting).ifThen(isCheckingStarted) {
+                "$this $dotLoading"
+            }
+            SimpleText(text)
         }
     }
 
@@ -567,6 +573,7 @@ private data object FileChecksumTableCellRenderers {
 @Composable
 private fun RenderDownloadItemWithChecksum(
     item: DownloadItemWithChecksum,
+    isCheckingStarted: Boolean,
     iconProvider: FileIconProvider,
     onRequestUpdateChecksum: () -> Unit,
     modifier: Modifier,
@@ -602,6 +609,6 @@ private fun RenderDownloadItemWithChecksum(
         Spacer(Modifier.height(mySpacings.mediumSpace))
         FileChecksumTableCellRenderers.RenderCalculatedChecksum(item)
         Spacer(Modifier.height(mySpacings.mediumSpace))
-        FileChecksumTableCellRenderers.RenderStatus(item)
+        FileChecksumTableCellRenderers.RenderStatus(item, isCheckingStarted = isCheckingStarted)
     }
 }

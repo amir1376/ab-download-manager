@@ -50,15 +50,17 @@ import ir.amirab.util.compose.action.MenuItem
 import ir.amirab.util.compose.action.buildMenu
 import ir.amirab.util.compose.asStringSource
 import ir.amirab.util.compose.resources.myStringResource
+import ir.amirab.util.ifThen
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @Composable
 fun FileChecksumPage(component: DesktopFileChecksumComponent) {
     val horizontalPadding = 16.dp
+    val state by component.state.collectAsState()
     Column {
         Table(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            list = component.state.collectAsState().value.items,
+            list = state.items,
             tableState = remember {
                 TableState(FileChecksumTableCells.cells)
             },
@@ -84,7 +86,10 @@ fun FileChecksumPage(component: DesktopFileChecksumComponent) {
                     }
 
                     FileChecksumTableCells.Status -> {
-                        FileChecksumTableCellRenderers.RenderStatus(item)
+                        FileChecksumTableCellRenderers.RenderStatus(
+                            item,
+                            isCheckingStarted = state.isChecking
+                        )
                     }
 
                     FileChecksumTableCells.Algorithm -> {
@@ -195,7 +200,7 @@ private data object FileChecksumTableCellRenderers {
     }
 
     @Composable
-    fun RenderStatus(item: DownloadItemWithChecksum) {
+    fun RenderStatus(item: DownloadItemWithChecksum, isCheckingStarted: Boolean) {
         CellContent {
             when (val status = item.checksumStatus) {
                 is ChecksumStatus.Checking -> {
@@ -221,7 +226,7 @@ private data object FileChecksumTableCellRenderers {
                 }
 
                 ChecksumStatus.Waiting -> {
-                    RenderWaitingStatus()
+                    RenderWaitingStatus(isCheckingStarted = isCheckingStarted)
                 }
             }
         }
@@ -484,9 +489,13 @@ private data object FileChecksumTableCellRenderers {
     }
 
     @Composable
-    private fun RenderWaitingStatus() {
+    private fun RenderWaitingStatus(isCheckingStarted: Boolean) {
         Row {
-            SimpleText("${myStringResource(Res.string.waiting)} ${rememberDotLoading()}")
+            val dotLoading = rememberDotLoading()
+            val text = myStringResource(Res.string.waiting).ifThen(isCheckingStarted) {
+                "$this $dotLoading"
+            }
+            SimpleText(text)
         }
     }
 
