@@ -29,7 +29,13 @@ class MainActivity : ABDMActivity() {
     private val fileIconProvider: FileIconProvider by inject()
     private val downloaderInUiRegistry: DownloaderInUiRegistry by inject()
     private val json: Json by inject()
-    private val updateManager: UpdateManager by inject()
+    private val updateManager: UpdateManager? by lazy {
+        if (BuildConfig.ENABLE_IN_APP_UPDATES) {
+            inject<UpdateManager>().value
+        } else {
+            null
+        }
+    }
     private val permissionManager: PermissionManager by inject()
     val retainedComponentContainer by lazy {
         myRetainedComponent {
@@ -55,7 +61,7 @@ class MainActivity : ABDMActivity() {
                 perHostSettingsManager = perHostSettingsManager,
                 applicationScope = applicationScope,
                 appRepository = appRepository,
-                updateManager = if (BuildConfig.ENABLE_IN_APP_UPDATES) updateManager else null,
+                updateManager = updateManager,
                 permissionManager = permissionManager,
                 languageManager = languageManager,
                 themeManager = themeManager,
