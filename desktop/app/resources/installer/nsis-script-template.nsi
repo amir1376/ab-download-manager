@@ -216,10 +216,49 @@ Section "Desktop Shortcut"
     !insertmacro CreateDesktopShortcut
 SectionEnd
 
+!define CHROME_EXTENSION_URL "https://chromewebstore.google.com/detail/ab-download-manager-brows/bbobopahenonfdgjgaleledndnnfhooj"
+!define FIREFOX_EXTENSION_URL "https://addons.mozilla.org/en-US/firefox/addon/ab-download-manager/"
+
 Section "Register ${DEEPLINK_SCHEME}:// Deeplink"
     WriteRegStr SHCTX "Software\Classes\${DEEPLINK_SCHEME}" "" "URL:${APP_DISPLAY_NAME}"
     WriteRegStr SHCTX "Software\Classes\${DEEPLINK_SCHEME}" "URL Protocol" ""
     WriteRegStr SHCTX "Software\Classes\${DEEPLINK_SCHEME}\shell\open\command" "" "$\"${INSTALL_DIR}\${MAIN_BINARY_NAME}.exe$\" $\"%1$\""
+SectionEnd
+
+Section "Install yt-dlp (video downloader)"
+    DetailPrint "Checking for yt-dlp..."
+    nsExec::Exec 'cmd /c where yt-dlp >nul 2>&1'
+    Pop $0
+    ${If} $0 != "0"
+        DetailPrint "yt-dlp not found. Installing via winget..."
+        nsExec::Exec 'cmd /c where winget >nul 2>&1'
+        Pop $1
+        ${If} $1 == "0"
+            nsExec::ExecToLog 'winget install --id yt-dlp.yt-dlp -e --accept-source-agreements --accept-package-agreements'
+            Pop $2
+            ${If} $2 == "0"
+                DetailPrint "yt-dlp installed successfully."
+            ${Else}
+                DetailPrint "yt-dlp installation skipped or failed (exit code $2)."
+            ${EndIf}
+        ${Else}
+            DetailPrint "winget is not available; skipping automatic yt-dlp installation."
+        ${EndIf}
+    ${Else}
+        DetailPrint "yt-dlp is already installed."
+    ${EndIf}
+SectionEnd
+
+Section /o "Open Browser Extension Store Page"
+    ${IfNot} ${Silent}
+        MessageBox MB_YESNO|MB_ICONQUESTION "Would you like to open the AB Download Manager browser extension page in your default browser to finish browser integration?" IDNO skip_ext_prompt
+        ExecShell "open" "${CHROME_EXTENSION_URL}"
+        IfFileExists "$PROGRAMFILES\Mozilla Firefox\firefox.exe" 0 +2
+            Exec '"$PROGRAMFILES\Mozilla Firefox\firefox.exe" "${FIREFOX_EXTENSION_URL}"'
+        IfFileExists "$PROGRAMFILES64\Mozilla Firefox\firefox.exe" 0 +2
+            Exec '"$PROGRAMFILES64\Mozilla Firefox\firefox.exe" "${FIREFOX_EXTENSION_URL}"'
+        skip_ext_prompt:
+    ${EndIf}
 SectionEnd
 
 Section /o "un.Remove User Data"

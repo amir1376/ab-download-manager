@@ -30,7 +30,9 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 const val PART_MAX_TRIES = 10
-const val RetryDelay = 1_000L
+const val RetryDelay = 500L
+const val MaxRetryDelay = 5_000L
+private const val COPY_BUFFER_SIZE = 256 * 1024L
 
 abstract class PartDownloader<
         TPart : DownloadPart
@@ -78,7 +80,8 @@ abstract class PartDownloader<
             val result = runCatching {
                 while (coroutineContext.isActive || !stop) {
                     if (tries > 0) {
-                        delay(RetryDelay.milliseconds)
+                        val backoffMs = min(MaxRetryDelay, RetryDelay * tries)
+                        delay(backoffMs.milliseconds)
 //                        println("#${part.from}retrying $tries")
                     }
                     if (haveToManyErrors()) {
@@ -253,7 +256,7 @@ abstract class PartDownloader<
         val buffer = Buffer()
         var totalReadCount = 0L
         var firstLoop = true
-        val bufferSize = DEFAULT_BUFFER_SIZE.toLong()
+        val bufferSize = COPY_BUFFER_SIZE
         while (true) {
             if (stop || Thread.currentThread().isInterrupted) {
                 onCanceled(kotlinx.coroutines.CancellationException())

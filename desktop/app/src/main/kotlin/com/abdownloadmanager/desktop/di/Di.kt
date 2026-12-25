@@ -82,8 +82,10 @@ import com.abdownloadmanager.updateapplier.UpdateApplier
 import ir.amirab.downloader.DownloadManager
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.Json
+import okhttp3.ConnectionPool
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 import org.koin.core.component.KoinComponent
 import org.koin.core.context.startKoin
 import org.koin.dsl.bind
@@ -661,6 +663,9 @@ val appModule = module {
                 maxRequests = Int.MAX_VALUE
                 maxRequestsPerHost = Int.MAX_VALUE
             })
+            .connectionPool(ConnectionPool(32, 5, TimeUnit.MINUTES))
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
             .sslSocketFactory(
                 appSSLFactoryProvider.createSSLSocketFactory(),
                 appSSLFactoryProvider.trustManager,
