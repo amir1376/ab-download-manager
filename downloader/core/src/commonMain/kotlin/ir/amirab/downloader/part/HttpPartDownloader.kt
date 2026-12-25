@@ -127,7 +127,7 @@ class HttpPartDownloader(
                 }
             } else {
                 // just download it we don't want to validate anything here
-                throwServerPartIsNotTheSameAsWeExpectException = true
+                throwServerPartIsNotTheSameAsWeExpectException = false
             }
             val serverPartIsNotTheSameAsWeExpectException = ServerPartIsNotTheSameAsWeExpectException(
                 start = partCopy.current,
