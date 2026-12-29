@@ -400,6 +400,14 @@ abstract class BaseAddMultiDownloadComponent(
         onRequestClose()
     }
 
+    private val sharedHistorySnapshot by lazy {
+        kotlinx.coroutines.flow.flow {
+            emit(try {
+                downloadSystem.downloadSyncService.historyRecords()
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() })
+        }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+    }
+
     val listStateFlow: Flow<List<NewMultiDownloadState>> = snapshotFlow { totalList }
         .flatMapLatest { downloadInputs ->
             if (downloadInputs.isEmpty()) flowOf(emptyList())
@@ -462,6 +470,11 @@ abstract class BaseAddMultiDownloadComponent(
                 link = credentials.link,
                 lastErrorReason = lastErrorReason,
             )
+        }.combine(sharedHistorySnapshot) { item, history ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                item.copy(inHistory = ir.amirab.downloader.history.DuplicateMatcher.find(item.name, item.link,
+                    (item.size as? DownloadSize.Bytes)?.bytes ?: -1, history).isNotEmpty())
+            }
         }
     }
 
@@ -478,4 +491,7 @@ data class NewMultiDownloadState(
     val sizeString: StringSource,
     val link: String,
     val lastErrorReason: DownloadErrorReason?,
-)
+    val inHistory: Boolean = false,
+) {
+    val displayName: String get() = (if (inHistory) "Possible history match · " else "") + name.ifEmpty { "..." }
+}

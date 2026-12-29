@@ -20,6 +20,7 @@ data class HttpDownloadItem(
     override var userAgent: String? = null,
 
     var serverETag: String? = null,
+    var portableResume: Boolean = false,
 
 //    IDownloadItem
     override var id: Long,
@@ -163,6 +164,7 @@ fun HttpDownloadItem.applyFrom(other: HttpDownloadItem) {
 
     contentLength = other.contentLength
     serverETag = other.serverETag
+    portableResume = other.portableResume
 
     dateAdded = other.dateAdded
     startTime = other.startTime

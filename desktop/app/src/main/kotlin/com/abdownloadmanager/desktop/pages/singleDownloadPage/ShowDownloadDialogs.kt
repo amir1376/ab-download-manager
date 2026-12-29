@@ -20,6 +20,7 @@ import com.abdownloadmanager.shared.singledownloadpage.BaseSingleDownloadCompone
 import com.abdownloadmanager.shared.util.ui.theme.LocalUiScale
 import ir.amirab.downloader.downloaditem.DownloadJobStatus
 import ir.amirab.downloader.monitor.CompletedDownloadItemState
+import ir.amirab.downloader.monitor.SyncedDownloadItemState
 import ir.amirab.downloader.monitor.IDownloadItemState
 import ir.amirab.downloader.monitor.ProcessingDownloadItemState
 import ir.amirab.downloader.monitor.statusOrFinished
@@ -64,6 +65,7 @@ private fun ShowDownloadDialog(singleDownloadComponent: DesktopSingleDownloadCom
     val itemState by singleDownloadComponent.itemStateFlow.collectAsState()
     itemState?.let {
         when (it) {
+            is SyncedDownloadItemState -> Unit
             is CompletedDownloadItemState -> {
                 CompletedWindow(
                     singleDownloadComponent,
@@ -284,6 +286,7 @@ private fun UpdateTaskBar(
 
 private fun IDownloadItemState.getPercent(): Int? {
     return when (this) {
+        is SyncedDownloadItemState -> null
         is CompletedDownloadItemState -> 100
         is ProcessingDownloadItemState -> percent
     }
@@ -291,6 +294,7 @@ private fun IDownloadItemState.getPercent(): Int? {
 
 private fun IDownloadItemState.isActive(): Boolean {
     return when (this) {
+        is SyncedDownloadItemState -> false
         is CompletedDownloadItemState -> false
         is ProcessingDownloadItemState -> status is DownloadJobStatus.IsActive
     }

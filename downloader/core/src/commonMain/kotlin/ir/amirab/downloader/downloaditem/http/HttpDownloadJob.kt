@@ -56,6 +56,10 @@ class HttpDownloadJob(
 
     override suspend fun actualBoot() {
         initializeDestination()
+        try { recoverPortableImport() } catch(e: CancellationException) { throw e } catch(e: Exception) {
+            portableRecoveryBlocked = true
+            _status.value = DownloadJobStatus.Canceled(IllegalStateException("Portable import recovery requires attention; original file preserved", e))
+        }
         loadPartState()
         supportsConcurrent = when (getParts().size) {
             in 2..Int.MAX_VALUE -> true
@@ -111,12 +115,14 @@ class HttpDownloadJob(
         }
     }
 
-    override suspend fun reset() {
+    override suspend fun reset() = transferLock.withLock {
+        check(!removed && !portableRecoveryBlocked && !portableJournal.exists())
         pause()
         clearPartDownloaderList()
         setParts(emptyList())
         downloadItem.contentLength = IDownloadItem.LENGTH_UNKNOWN
         downloadItem.serverETag = null
+        downloadItem.portableResume = false
         downloadItem.status = DownloadStatus.Added
         downloadItem.startTime = null
         downloadItem.completeTime = null
@@ -127,8 +133,116 @@ class HttpDownloadJob(
     }
 
 
-    override suspend fun resume() {
-        if (isDownloadActive.value) {
+    private val portableJournal get() = PortableImportJournal(downloadManager.downloadDataFolder.resolve("portable-imports/$id-${downloadItem.dateAdded}.journal"))
+    private var portableRecoveryBlocked = false
+    private suspend fun syncPortableStateFiles() = withContext(Dispatchers.IO) {
+        val files = listOfNotNull(
+            (listDb as? ir.amirab.downloader.db.DownloadListFileStorage)?.getDownloadItemFile(id),
+            (partListDb as? ir.amirab.downloader.db.PartListFileStorage)?.getFileForId(id),
+        )
+        for(file in files) {
+            if(file.exists()) java.io.RandomAccessFile(file,"rw").use { it.fd.sync() }
+            runCatching { java.nio.channels.FileChannel.open(file.parentFile.toPath(),java.nio.file.StandardOpenOption.READ).use { it.force(true) } }
+        }
+    }
+    private suspend fun recoverPortableImport() = withContext(Dispatchers.IO) {
+        val journal = portableJournal
+        if(!journal.exists()) return@withContext
+        val target = destination.fileToWrite
+        val entry = journal.load(target); val ctx = currentCoroutineContext()
+        val saved = (partListDb.getParts(id) as? RangedParts)?.list
+        val committed = downloadItem.portableResume && downloadItem.status == DownloadStatus.Paused && downloadItem.contentLength == entry.size && downloadItem.serverETag == entry.tag && saved == entry.parts && journal.matches(entry,target) { ctx.ensureActive() }
+        if(!committed) {
+            check(downloadItem.status in listOf(DownloadStatus.Added,DownloadStatus.Paused))
+            journal.quarantine(entry,target) { ctx.ensureActive() }
+            downloadItem.contentLength = entry.originalSize; downloadItem.serverETag = entry.originalTag; downloadItem.portableResume = entry.originalPortable; downloadItem.status = DownloadStatus.Added
+            partListDb.removeParts(id); check(partListDb.getParts(id) == null)
+            listDb.update(downloadItem)
+        }
+        syncPortableStateFiles(); journal.clear()
+    }
+
+    private val transferLock = Mutex()
+    private var removed = false
+    internal suspend fun <T> withRemovalLock(action: suspend () -> T): T = transferLock.withLock {
+        check(!removed && !portableRecoveryBlocked && !portableJournal.exists()) { "Portable recovery must be resolved before deleting this job" }
+        try { action() } finally { removed = !downloadManager.downloadJobs.contains(this@HttpDownloadJob) }
+    }
+
+    suspend fun exportPortable(open: () -> java.io.OutputStream, progress: (Int) -> Unit) = transferLock.withLock {
+        boot()
+        check(!removed && !portableRecoveryBlocked && !portableJournal.exists() && !isDownloadActive.value && downloadItem.status == DownloadStatus.Paused)
+        saveState().getOrThrow()
+        val item = downloadItem.copy()
+        val ranges = getParts().map { it.copy() }
+        val source = destination.fileToWrite
+        val tag = requireNotNull(item.serverETag)
+        check(source.isFile && source.length() == item.contentLength && PortableHttpIdentity.isStrong(tag))
+        open().use {
+            PortablePart.write(source, it, item.link, item.contentLength, tag, ranges, progress)
+        }
+    }
+
+    suspend fun importPortable(open: () -> java.io.InputStream, progress: (Int) -> Unit) = transferLock.withLock {
+        boot()
+        val original = downloadItem.copy()
+        check(!removed && !portableRecoveryBlocked && !portableJournal.exists() && !isDownloadActive.value && original.status == DownloadStatus.Added && parts.isEmpty())
+        val target = destination.fileToWrite
+        check(!target.exists() && !destination.outputFile.exists())
+        val info = client.test(original).expectSuccess()
+        check(info.resumeSupport && !info.isWebPage)
+        val size = requireNotNull(info.totalLength)
+        val tag = requireNotNull(info.etag)
+        check(PortableHttpIdentity.isStrong(tag) && PortableHttpIdentity.validRange(info.statusCode, info.responseHeaders["content-range"], info.responseHeaders["content-encoding"], info.contentLength, info.etag, tag, size, 0, minOf(255,size-1)))
+        destination.prepareDestinationFolder()
+        check(size > 0 && target.parentFile.usableSpace >= size) { "Insufficient disk space" }
+        val temp = java.io.File.createTempFile("abdm-", ".incoming", target.parentFile)
+        try {
+            val incoming = open().use { PortablePart.read(it, temp, original.link, size, tag, progress) }
+            currentCoroutineContext().ensureActive()
+            withContext(NonCancellable) {
+                saveLock.withLock {
+                    check(downloadManager.downloadJobs.contains(this@HttpDownloadJob) &&
+                        original == downloadItem && parts.isEmpty() && target == destination.fileToWrite &&
+                        !destination.outputFile.exists())
+                    val journal = portableJournal
+                    val entry = journal.prepare(target,temp,size,tag,original.contentLength,original.serverETag,original.portableResume,incoming) {}
+                    try {
+                        java.nio.file.Files.move(temp.toPath(), target.toPath())
+                        downloadItem.contentLength = size
+                        downloadItem.serverETag = tag
+                        downloadItem.portableResume = true
+                        downloadItem.status = DownloadStatus.Paused
+                        setParts(incoming)
+                        actualSaveState()
+                        check((partListDb.getParts(id) as? RangedParts)?.list == incoming)
+                        check((listDb.getById(id) as? HttpDownloadItem)?.let { it.portableResume && it.status == DownloadStatus.Paused && it.contentLength == size && it.serverETag == tag } == true)
+                        syncPortableStateFiles()
+                    } catch (failure: Throwable) {
+                        try {
+                            journal.quarantine(entry,target) {}
+                            downloadItem.applyFrom(original)
+                            setParts(emptyList())
+                            lastSavedParts = emptyList()
+                            lastSavedDownloadItem = null
+                            partListDb.removeParts(id); check(partListDb.getParts(id) == null)
+                            saveDownloadItem(); syncPortableStateFiles(); journal.clear()
+                        } catch(rollback: Throwable) { portableRecoveryBlocked = true; failure.addSuppressed(rollback) }
+                        throw failure
+                    }
+                    try { journal.clear() } catch(e: Exception) { portableRecoveryBlocked = true; throw e }
+                    downloadedSizeBeforeRetry = getDownloadedSize()
+                }
+                downloadManager.onDownloadItemChange(downloadItem)
+            }
+        } finally {
+            temp.delete()
+        }
+    }
+
+    override suspend fun resume(): Unit = transferLock.withLock {
+        check(!portableRecoveryBlocked && !portableJournal.exists()) { "Portable import recovery requires attention" }
+        if (removed || isDownloadActive.value) {
             return
         }
         _isDownloadActive.update { true }
@@ -262,10 +376,13 @@ class HttpDownloadJob(
     override suspend fun changeConfig(
         updater: (IDownloadItem) -> Unit,
         extraConfig: DownloadJobExtraConfig?
-    ): IDownloadItem {
+    ): IDownloadItem = transferLock.withLock {
         boot()
+        check(!removed && !portableRecoveryBlocked && !portableJournal.exists())
         val previousItem = downloadItem.copy()
         val newItem = previousItem.copy().apply(updater)
+        // A different URL is not proven to address the imported representation, even with the same ETag.
+        check(!previousItem.portableResume || previousItem.link.substringBefore('#') == newItem.link.substringBefore('#')) { "Reset imported progress before changing the URL" }
         val previousDestination = downloadManager.calculateOutputFile(previousItem)
         val newDestination = downloadManager.calculateOutputFile(newItem)
         val shouldUpdateDestination = previousDestination != newDestination
@@ -292,7 +409,7 @@ class HttpDownloadJob(
             extraConfigsReceived(it)
         }
         saveDownloadItem()
-        return downloadItem
+        downloadItem
     }
 
     private fun applySpeedLimit() {
@@ -633,6 +750,12 @@ class HttpDownloadJob(
 //        thisLogger().info("fetchDownloadInfoAndValidate")
         val response = client.test(downloadItem).expectSuccess()
 
+        if (downloadItem.portableResume) {
+            if (!response.resumeSupport || response.isWebPage) throw ServerResumeSupportChangeException()
+            if (!PortableHttpIdentity.isStrong(response.etag) || response.etag != downloadItem.serverETag) {
+                throw FileChangedException.ETagChangedException(downloadItem.serverETag.orEmpty(), response.etag.orEmpty())
+            }
+        }
         supportsConcurrent?.let { previouslyConcurrentWasSupported ->
             if (previouslyConcurrentWasSupported && !response.resumeSupport) {
                 // server at some point tell us it supports resuming, and we created more than 1 part!
@@ -677,6 +800,8 @@ class HttpDownloadJob(
             if (totalLength != downloadItem.contentLength) {
                 throw FileChangedException.LengthChangedException(downloadItem.contentLength, totalLength ?: -1)
             }
+            // The add dialog may already have provided the length before the first request.
+            if (oldServerETag == null && getDownloadedSize() == 0L) downloadItem.serverETag = newServerETag
             if (oldServerETag != null && newServerETag != null) {
                 // we already know that sizes are the same,
                 // but we also have etag header

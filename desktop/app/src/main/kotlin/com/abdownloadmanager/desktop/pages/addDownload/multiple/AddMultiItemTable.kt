@@ -298,7 +298,7 @@ private fun NameCell(
             modifier = Modifier.size(16.dp).alpha(0.75f)
         )
         Spacer(Modifier.width(8.dp))
-        CellText(name)
+        CellText(item.displayName)
     }
 
 }

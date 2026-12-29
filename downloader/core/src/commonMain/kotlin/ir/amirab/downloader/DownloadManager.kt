@@ -2,6 +2,8 @@ package ir.amirab.downloader
 
 import arrow.core.Some
 import ir.amirab.downloader.db.IDownloadListDb
+import ir.amirab.downloader.db.DownloadListFileStorage
+import kotlinx.coroutines.CancellationException
 import ir.amirab.downloader.db.IDownloadPartListDb
 import ir.amirab.downloader.downloaditem.*
 import ir.amirab.downloader.downloaditem.contexts.DuplicateRemoval
@@ -47,6 +49,18 @@ class DownloadManager(
     //make ready to resume download
     suspend fun boot() {
         bootGuard.action {
+            try {
+                (dlListDb as? DownloadListFileStorage)
+                    ?.historyService
+                    ?.let { it.migrateResumeHistory(); it.recordAll(dlListDb.getAll()); syncedDownloads.recoverPendingImport() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                System.err.println(
+                    "History initialization failed: ${e.javaClass.simpleName}"
+                )
+            }
+
             createJobForPendingDownloads()
         }
     }
@@ -63,6 +77,13 @@ class DownloadManager(
 
     var downloadJobs = listOf<DownloadJob>()
         private set
+
+    val syncedDownloads by lazy {
+        ir.amirab.downloader.history.SyncedDownloadController(
+            manager = this,
+            directory = downloadDataFolder.resolve("sync"),
+        )
+    }
 
     private val dbAddSync = Mutex()
 
@@ -158,28 +179,33 @@ class DownloadManager(
         alsoRemoveFile: (IDownloadItem) -> Boolean,
         context: DownloadItemContext = EmptyContext,
     ) {
-        kotlin.runCatching { pause(id) }
         val itemToDelete = dlListDb.getById(id) ?: return
         val job = getDownloadJob(id) ?: run {
             createJob(itemToDelete).apply { boot() }
         }
-        // at this point: job will be created (and booted) if it was not created before
-        contextContainer.updateContext(id) { it + context }
-        job.downloadRemoved(
-            removeOutputFile = if (itemToDelete.status == DownloadStatus.Completed) {
-                alsoRemoveFile(itemToDelete)
-            } else {
-                // always remove file if download is not finished!
-                true
-            },
-        )
-        deleteJob(job.id)
-        dlListDb.remove(itemToDelete)
-        partListDb.removeParts(id)
-        listOfJobsEvents.tryEmit(
-            DownloadManagerEvents.OnJobRemoved(itemToDelete, contextContainer.getContext(id))
-        )
-        contextContainer.removeContext(id)
+        suspend fun removeJob() {
+            if (job.isDownloadActive.value) job.pause()
+            // at this point: job will be created (and booted) if it was not created before
+            contextContainer.updateContext(id) { it + context }
+            job.downloadRemoved(
+                removeOutputFile = if (itemToDelete.status == DownloadStatus.Completed) {
+                    alsoRemoveFile(itemToDelete)
+                } else {
+                    // always remove file if download is not finished!
+                    true
+                },
+            )
+            deleteJob(job.id)
+            dlListDb.remove(itemToDelete)
+            partListDb.removeParts(id)
+            listOfJobsEvents.tryEmit(
+                DownloadManagerEvents.OnJobRemoved(itemToDelete, contextContainer.getContext(id))
+            )
+            contextContainer.removeContext(id)
+        }
+        if (job is ir.amirab.downloader.downloaditem.http.HttpDownloadJob) {
+            job.withRemovalLock { removeJob() }
+        } else removeJob()
     }
 
     private fun deleteJob(

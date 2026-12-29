@@ -31,6 +31,7 @@ import com.abdownloadmanager.shared.util.ui.theme.myTextSizes
 import com.abdownloadmanager.shared.util.ui.widget.MyIcon
 import ir.amirab.downloader.downloaditem.DownloadJobStatus
 import ir.amirab.downloader.monitor.CompletedDownloadItemState
+import ir.amirab.downloader.monitor.SyncedDownloadItemState
 import ir.amirab.downloader.monitor.IDownloadItemState
 import ir.amirab.downloader.monitor.ProcessingDownloadItemState
 import ir.amirab.downloader.monitor.statusOrFinished
@@ -322,6 +323,7 @@ private fun RenderProgressBar(
     modifier: Modifier,
 ) {
     val progress = when (itemState) {
+        is SyncedDownloadItemState -> null
         is CompletedDownloadItemState -> 100
         is ProcessingDownloadItemState -> when (val status = itemState.status) {
             is DownloadJobStatus.PreparingFile -> status.percent

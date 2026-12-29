@@ -436,13 +436,16 @@ abstract class BaseAddSingleDownloadComponent(
                     // and I don't want this coroutine to be halted infinitely
                     withTimeout(10.seconds) {
                         canAddToDownloads.first { it }
+                        if (downloadSystem.downloadSyncService.findDuplicates(name.value, credentials.value.link, -1).isNotEmpty()) {
+                            return@withTimeout true // Show the normal dialog so the user can decide.
+                        }
                         if (silentImport.silentDownload) {
                             onRequestDownload()
                         } else {
                             selectQueueComponent.fastConfirm()
                         }
+                        false
                     }
-                    false
                 } catch (_: Exception) {
                     true
                 }

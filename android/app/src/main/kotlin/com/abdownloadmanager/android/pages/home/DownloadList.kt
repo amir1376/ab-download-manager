@@ -24,6 +24,13 @@ import com.abdownloadmanager.shared.util.downloaderror.DownloadErrorReason
 import com.abdownloadmanager.shared.util.ui.WithContentAlpha
 import com.abdownloadmanager.shared.util.ui.myColors
 import ir.amirab.downloader.monitor.IDownloadItemState
+import ir.amirab.downloader.monitor.SyncedDownloadItemState
+import com.abdownloadmanager.shared.pages.home.syncLabel
+import com.abdownloadmanager.shared.pages.home.syncedStatusLabel
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.unit.dp
+import com.abdownloadmanager.shared.util.ui.widget.MyIcon
 import ir.amirab.util.compose.resources.myStringResource
 import ir.amirab.util.ifThen
 
@@ -34,6 +41,7 @@ fun DownloadList(
     selectionList: List<Long>,
     onItemSelectionChange: (Long, Boolean) -> Unit,
     onItemClicked: (IDownloadItemState) -> Unit,
+    onSyncedItemClicked: (SyncedDownloadItemState) -> Unit,
     fileIconProvider: FileIconProvider,
     onNewSelection: (List<Long>) -> Unit,
     lazyListState: LazyListState,
@@ -47,7 +55,7 @@ fun DownloadList(
     }
 
     fun changeAllSelection(isSelected: Boolean) {
-        newSelection(downloadList.map { it.id }, isSelected)
+        newSelection(downloadList.filterNot { it is SyncedDownloadItemState }.map { it.id }, isSelected)
     }
 
     val isInSelectMode = selectionList.isNotEmpty()
@@ -71,7 +79,9 @@ fun DownloadList(
                 Column(
                     modifier = Modifier.animateItem()
                 ) {
-                    RenderDownloadItem(
+                    if (item is SyncedDownloadItemState) {
+                        SyncedListRow(item, fileIconProvider) { onSyncedItemClicked(item) }
+                    } else RenderDownloadItem(
                         downloadItem = item,
                         errorReason = downloadErrorReasons[item.id],
                         checked = if (isInSelectMode) {
@@ -128,4 +138,24 @@ fun DownloadList(
         }
     }
 
+}
+
+
+@Composable
+private fun SyncedListRow(item: SyncedDownloadItemState, icons: FileIconProvider, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MyIcon(icons.rememberIcon(item.name), contentDescription = null, modifier = Modifier.size(24.dp))
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(item.name, maxLines = 1)
+            WithContentAlpha(0.75f) {
+                Text("${item.record.deviceName} · ${syncedStatusLabel(item.record.status)}", maxLines = 2)
+                Text(syncLabel(if (item.entry.task != null) "Download here available" else "History only · Not on this device"), maxLines = 2)
+            }
+        }
+        RenderLeftSubText(item, Modifier.padding(start = 4.dp))
+    }
 }

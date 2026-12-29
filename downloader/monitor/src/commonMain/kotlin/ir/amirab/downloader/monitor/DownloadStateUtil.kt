@@ -3,7 +3,11 @@ package ir.amirab.downloader.monitor
 import ir.amirab.downloader.downloaditem.DownloadJobStatus
 
 fun IDownloadItemState.statusOrFinished(): DownloadJobStatus {
-    return (this as? ProcessingDownloadItemState)?.status ?: DownloadJobStatus.Finished
+    return when (this) {
+        is ProcessingDownloadItemState -> status
+        is CompletedDownloadItemState -> DownloadJobStatus.Finished
+        is SyncedDownloadItemState -> if (record.isCompleted) DownloadJobStatus.Finished else DownloadJobStatus.IDLE
+    }
 }
 
 fun IDownloadItemState.isFinished(): Boolean {

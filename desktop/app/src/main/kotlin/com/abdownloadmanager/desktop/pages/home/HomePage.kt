@@ -81,7 +81,7 @@ import java.io.File
 
 @Composable
 fun HomePage(component: HomeComponent) {
-    val listState by component.downloadList.collectAsState()
+    val listState by component.displayDownloadList.collectAsState()
     var isDragging by remember { mutableStateOf(false) }
 
     var showDeletePromptState by remember {
@@ -284,6 +284,7 @@ fun HomePage(component: HomeComponent) {
                 animateFloatAsState(if (isDragging) 0.2f else 1f).value
             )
         ) {
+            PlatformDownloadSync(component)
             if (!mergeTopBar) {
                 WithTitleBarDirection {
                     Spacer(Modifier.height(4.dp))
@@ -346,6 +347,7 @@ fun HomePage(component: HomeComponent) {
                         onRequestCloseOption = {
                             component.onRequestCloseDownloadItemOption()
                         },
+                        onSyncedItemClicked = component::openSyncedRow,
                         onRequestOpenOption = { itemState ->
                             component.onRequestOpenDownloadItemOption(itemState)
                         },
@@ -833,7 +835,9 @@ private fun Footer(component: HomeComponent) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         val selectionCount = component.selectionList.collectAsState().value.size
-        val totalCount = component.downloadList.collectAsState().value.size
+        val localCount = component.downloadList.collectAsState().value.size
+        val displayedCount = component.displayDownloadList.collectAsState().value.size
+        val totalCount = if (selectionCount > 0) localCount else displayedCount
 
         val selectionSize by component.selectionContentSize.collectAsState()
 

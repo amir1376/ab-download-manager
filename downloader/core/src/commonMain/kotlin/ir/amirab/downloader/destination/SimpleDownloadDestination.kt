@@ -21,7 +21,7 @@ class SimpleDownloadDestination(
         IncompleteFileUtil.addIncompleteIndicator(outputFile, downloadId)
     }
 
-    private val fileToWrite: File = if (appendExtensionToIncompleteDownloads) {
+    internal val fileToWrite: File = if (appendExtensionToIncompleteDownloads) {
         incompleteFile
     } else {
         outputFile
