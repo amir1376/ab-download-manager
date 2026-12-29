@@ -1,0 +1,169 @@
+name: History Sync Tests
+
+on:
+  push:
+    branches:
+      - feature/download-history-sync
+      - unified
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: history-sync-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          token: ${{ github.token }}
+          java-version: '25'
+
+      - name: Locate Android SDK manager
+        id: android
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
+          SDKMANAGER=$(find "$ANDROID_HOME" \
+            -type f -name sdkmanager \
+            -print -quit 2>/dev/null || true)
+
+          if [ -n "$SDKMANAGER" ]; then
+            echo "Found: $SDKMANAGER"
+            dirname "$SDKMANAGER" >> "$GITHUB_PATH"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install missing command-line tools
+        if: steps.android.outputs.found != 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          SDKMANAGER=$(command -v sdkmanager || true)
+
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$ANDROID_HOME" \
+              -type f -name sdkmanager \
+              -print -quit 2>/dev/null || true)
+          fi
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::Android sdkmanager not found"
+            exit 1
+          fi
+
+          echo "Using: $SDKMANAGER"
+          "$SDKMANAGER" --version
+
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+
+          "$SDKMANAGER" --list_installed
+          "$SDKMANAGER" "platforms;android-37.1"
+
+      - name: Enable Gradle wrapper
+        run: chmod +x gradlew
+
+      - name: Check Gradle environment
+        run: ./gradlew --version
+
+      - name: Discover test tasks
+        run: |
+          ./gradlew :downloader:core:tasks --all \
+            --no-daemon \
+            --no-build-cache \
+            --console=plain
+
+      - name: Run unit tests
+        run: |
+          ./gradlew \
+            :downloader:core:desktopTest \
+            --no-daemon \
+            --no-build-cache \
+            --console=plain \
+            --stacktrace
+
+      - name: Verify history test results
+        if: success()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          directory = Path(
+              "downloader/core/build/test-results/desktopTest"
+          )
+
+          files = sorted(directory.glob("TEST-*.xml"))
+          totals = dict(tests=0, failures=0, errors=0, skipped=0)
+          history_tests = 0
+
+          for file in files:
+              root = ET.parse(file).getroot()
+
+              for key in totals:
+                  totals[key] += int(root.get(key, 0))
+
+              for case in root.iter("testcase"):
+                  name = case.get("classname", "")
+
+                  if name.startswith("ir.amirab.downloader.history."):
+                      if case.find("skipped") is None:
+                          history_tests += 1
+                      print(name + "." + case.get("name", ""))
+
+          print("Test totals:", totals)
+          print("History tests executed:", history_tests)
+
+          assert files, "No test result files found"
+          assert history_tests >= 75, "Expected at least 75 history tests"
+          assert any("UnifiedHardeningTest" in p.name for p in files), "New hardening tests did not execute"
+          assert totals["failures"] == 0
+          assert totals["errors"] == 0
+
+          PY
+
+      - name: Compile shared application
+        shell: bash
+        run: |
+          ./gradlew :shared:app:compileKotlinDesktop \
+            --no-daemon \
+            --no-build-cache \
+            --console=plain \
+            --stacktrace
+
+      - name: Compile platform applications
+        shell: bash
+        run: |
+          ./gradlew :desktop:app:compileKotlin \
+            :android:app:compileDebugKotlin \
+            --no-daemon \
+            --no-build-cache \
+            --console=plain \
+            --stacktrace

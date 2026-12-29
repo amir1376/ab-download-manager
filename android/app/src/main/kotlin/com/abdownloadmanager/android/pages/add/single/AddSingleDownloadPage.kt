@@ -108,6 +108,7 @@ fun ResponsiveDialogScope.AddSingleDownloadPage(
                         },
                         modifier = Modifier
                     )
+                    com.abdownloadmanager.shared.pages.home.HistoryNotice(component.downloadSystem, credentials.link)
                     AnimatedVisibility(showMoreInputs) {
                         Column {
                             Space()

@@ -67,6 +67,12 @@ class OkHttpHttpDownloaderClient(
                     .apply {
                         if (rangeHeader != null) {
                             header(rangeHeader.first, rangeHeader.second)
+                            val item = downloadCredentials as? ir.amirab.downloader.downloaditem.http.HttpDownloadItem
+                            if(item?.portableResume == true) {
+                                val tag = requireNotNull(item.serverETag)
+                                require(ir.amirab.downloader.downloaditem.http.PortableHttpIdentity.isStrong(tag))
+                                header("If-Range",tag)
+                            }
                         }
                     }
                     .build()

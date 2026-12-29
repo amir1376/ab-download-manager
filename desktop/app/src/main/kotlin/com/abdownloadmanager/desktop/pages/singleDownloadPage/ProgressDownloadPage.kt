@@ -230,6 +230,7 @@ private fun RenderOnCompletion(
 @Composable
 private fun RenderProgressBar(itemState: IDownloadItemState) {
     val progress = when (itemState) {
+        is SyncedDownloadItemState -> null
         is CompletedDownloadItemState -> 100
         is ProcessingDownloadItemState -> when (val status = itemState.status) {
             is DownloadJobStatus.PreparingFile -> status.percent

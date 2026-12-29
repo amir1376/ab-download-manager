@@ -61,7 +61,7 @@ class DownloadListContext(
     }
 
     fun changeAllSelection(isSelected: Boolean) {
-        newSelection(downloadList.map { it.id }, isSelected)
+        newSelection(downloadList.filterNot { it is SyncedDownloadItemState }.map { it.id }, isSelected)
     }
 }
 
@@ -75,6 +75,7 @@ fun DownloadList(
     downloadList: List<IDownloadItemState>,
     downloadOptions: MenuItem.SubMenu?,
     onRequestOpenOption: (IDownloadItemState) -> Unit,
+    onSyncedItemClicked: (SyncedDownloadItemState) -> Unit,
     tableState: TableState<IDownloadItemState, DownloadListCells>,
     onRequestCloseOption: () -> Unit,
     selectionList: List<Long>,
@@ -91,7 +92,7 @@ fun DownloadList(
         downloadOptions, onRequestCloseOption
     )
     val isALlSelected by derivedStateOf {
-        val list = downloadList
+        val list = downloadList.filterNot { it is SyncedDownloadItemState }
         if (list.isEmpty()) {
             false
         } else {
@@ -102,7 +103,7 @@ fun DownloadList(
     }
 
     val listToBeDragged by rememberUpdatedState(
-        downloadList.filter { it.id in selectionList }
+        downloadList.filter { it !is SyncedDownloadItemState && it.id in selectionList }
     )
 
     val tableInteractionSource = remember { MutableInteractionSource() }
@@ -112,7 +113,7 @@ fun DownloadList(
     }
 
     fun changeAllSelection(isSelected: Boolean) {
-        newSelection(downloadList.map { it.id }, isSelected)
+        newSelection(downloadList.filterNot { it is SyncedDownloadItemState }.map { it.id }, isSelected)
     }
 
     val windowInfo = LocalWindowInfo.current
@@ -181,7 +182,13 @@ fun DownloadList(
                     )
                 ) {
                     val windowInfo = LocalWindowInfo.current
-                    WithContentAlpha(1f) {
+                    if (item is SyncedDownloadItemState) {
+                        Box(Modifier.widthIn(min = getTableSize().visibleWidth)
+                            .clickable { onSyncedItemClicked(item) }
+                            .padding(vertical = 7.dp, horizontal = itemHorizontalPadding)) {
+                            rowContent()
+                        }
+                    } else WithContentAlpha(1f) {
                         val shape = myShapes.defaultRounded
                         Box(
                             Modifier
@@ -248,7 +255,7 @@ fun DownloadList(
                                         fromItem = lastSelected,
                                         toItem = currentId,
                                     )
-                                    newSelection(ids, true)
+                                    newSelection(ids.filter { id -> downloadList.any { it.id == id && it !is SyncedDownloadItemState } }, true)
                                 }
                                 .padding(vertical = 1.dp)
                                 .clip(shape)
@@ -284,7 +291,7 @@ fun DownloadList(
         ) { cell, item ->
             when (cell) {
                 DownloadListCells.Check -> {
-                    CheckCell(
+                    if (item !is SyncedDownloadItemState) CheckCell(
                         onCheckedChange = { downloadId, isChecked ->
                             val currentSelection = selectionList.find {
                                 downloadId == it
@@ -298,7 +305,7 @@ fun DownloadList(
                 DownloadListCells.Name -> {
                     NameCell(
                         itemState = item,
-                        category = categoryManager.rememberCategoryOf(item.id),
+                        category = if (item is SyncedDownloadItemState) null else categoryManager.rememberCategoryOf(item.id),
                         fileIconProvider = fileIconProvider,
                     )
                 }
@@ -376,6 +383,7 @@ sealed interface DownloadListCells : TableCell<IDownloadItemState> {
                 it.statusOrFinished().order
             }, {
                 when (it) {
+                    is SyncedDownloadItemState -> 0
                     is CompletedDownloadItemState -> 100
                     is ProcessingDownloadItemState -> it.percent ?: 0
                 }

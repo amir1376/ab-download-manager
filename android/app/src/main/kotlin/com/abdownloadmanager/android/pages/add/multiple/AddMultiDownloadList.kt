@@ -130,7 +130,7 @@ private fun RenderAddDownloadItem(
             )
             Spacer(Modifier.height(mySpacings.mediumSpace))
             Text(
-                text = name.takeIf { it.isNotEmpty() } ?: "...",
+                text = state.displayName,
                 maxLines = 1,
                 modifier = Modifier.basicMarquee(),
             )

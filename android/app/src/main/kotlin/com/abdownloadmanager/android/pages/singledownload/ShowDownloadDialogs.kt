@@ -13,6 +13,7 @@ import com.abdownloadmanager.shared.util.ResponsiveDialog
 import com.abdownloadmanager.shared.util.rememberResponsiveDialogState
 import com.abdownloadmanager.shared.util.ui.icon.MyIcons
 import ir.amirab.downloader.monitor.CompletedDownloadItemState
+import ir.amirab.downloader.monitor.SyncedDownloadItemState
 import ir.amirab.downloader.monitor.IDownloadItemState
 import ir.amirab.downloader.monitor.ProcessingDownloadItemState
 import ir.amirab.util.compose.asStringSource
@@ -77,12 +78,14 @@ fun ShowDownloadDialog(
                     targetState = downloadItemState,
                     contentKey = {
                         when (it) {
+                            is SyncedDownloadItemState -> 2
                             is CompletedDownloadItemState -> 0
                             is ProcessingDownloadItemState -> 1
                         }
                     }
                 ) { downloadItemState ->
                     when (downloadItemState) {
+                        is SyncedDownloadItemState -> Unit
                         is CompletedDownloadItemState -> {
                             CompletedDownloadPage(
                                 singleDownloadComponent,

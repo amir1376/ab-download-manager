@@ -399,7 +399,8 @@ class ABDMAppManager(
         downloadSystem.queueManager.activeQueuesFlow(),
         downloadSystem.queueManager.queueModelsFlow(),
         ApplicationBackgroundTracker.isInBackgroundFlow,
-    ) { activeDownloads, activeQueues, queueModels, isInBackground ->
+        downloadSystem.downloadSyncService.automaticHistorySyncActive,
+    ) { activeDownloads, activeQueues, queueModels, isInBackground, automaticHistorySync ->
         if (activeQueues.isNotEmpty()) {
             return@combine KeepAliveServiceReason.ActiveQueue(activeQueues.map { it.getQueueModel() })
         }
@@ -409,6 +410,9 @@ class ABDMAppManager(
         val scheduledTimeQueue = queueModels.filter { it.scheduledTimes.enabledStartTime }
         if (scheduledTimeQueue.isNotEmpty()) {
             return@combine KeepAliveServiceReason.ScheduledQueues(scheduledTimeQueue)
+        }
+        if (automaticHistorySync) {
+            return@combine KeepAliveServiceReason.TrustedHistorySync
         }
         if (!isInBackground) {
             return@combine KeepAliveServiceReason.AppIsInForeground

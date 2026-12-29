@@ -88,6 +88,7 @@ fun AddDownloadPage(
             },
             modifier = Modifier
         )
+        com.abdownloadmanager.shared.pages.home.HistoryNotice(component.downloadSystem, credentials.link)
         Row {
             val canAddResult by component.canAddResult.collectAsState()
             Column(Modifier.weight(1f)) {

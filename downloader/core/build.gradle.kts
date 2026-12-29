@@ -15,6 +15,11 @@ kotlin {
         minSdk = 26
     }
     sourceSets {
+        commonTest {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)

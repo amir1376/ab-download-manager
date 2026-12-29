@@ -97,7 +97,7 @@ fun HomePage(component: HomeComponent) {
         mutableStateOf(null as ConfirmPromptState?)
     }
     val lazyListState = rememberLazyListState()
-    val downloadList by component.sortedDownloadList.collectAsState()
+    val downloadList by component.sortedDisplayDownloadList.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val direction = LocalLayoutDirection.current
@@ -226,6 +226,7 @@ fun HomePage(component: HomeComponent) {
                         .background(myColors.background),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    PlatformDownloadSync(component)
                     DownloadList(
                         downloadList = downloadList,
                         selectionList = selectionList,
@@ -235,6 +236,7 @@ fun HomePage(component: HomeComponent) {
                         onItemClicked = {
                             component.onItemClicked(it)
                         },
+                        onSyncedItemClicked = component::openSyncedRow,
                         fileIconProvider = component.fileIconProvider,
                         onNewSelection = {
                             component.newSelection(ids = it)

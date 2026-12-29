@@ -49,7 +49,15 @@ class HttpPartDownloader(
         val connect = client.connect(credentials, from, to)
         // make sure this is a 2xx response
         kotlin.runCatching {
-            connect.responseInfo.expectSuccess()
+            val info = connect.responseInfo.expectSuccess()
+            val item = credentials as? ir.amirab.downloader.downloaditem.http.HttpDownloadItem
+            if (item?.portableResume == true) {
+                if (to == null || !ir.amirab.downloader.downloaditem.http.PortableHttpIdentity.validRange(
+                    info.statusCode, info.responseHeaders["content-range"], info.responseHeaders["content-encoding"], info.contentLength, info.etag, item.serverETag, item.contentLength, from, to
+                )) {
+                    throw ir.amirab.downloader.exception.ServerResumeSupportChangeException()
+                }
+            }
         }
             .onFailure {
                 // close connection before throwing exception

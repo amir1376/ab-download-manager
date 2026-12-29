@@ -42,6 +42,9 @@ import ir.amirab.util.coroutines.combine
 import ir.amirab.util.flow.combineStateFlows
 import ir.amirab.util.flow.mapStateFlow
 import ir.amirab.util.osfileutil.FileUtils
+import ir.amirab.downloader.monitor.SyncedDownloadItemState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -74,6 +77,19 @@ abstract class BaseHomeComponent(
 ) : BaseComponent(componentContext),
     ContainsEffects<BaseHomeComponent.Effects> by supportEffects() {
     protected abstract val enterNewURLDialogManager: EnterNewURLDialogManager
+    val downloadSyncService
+        get() = downloadSystem.downloadSyncService
+
+    private val syncAppRepository:
+        com.abdownloadmanager.shared.repository.BaseAppRepository
+        by lazy {
+            org.koin.core.context.GlobalContext.get()
+                .get<com.abdownloadmanager.shared.repository.BaseAppRepository>()
+        }
+
+    val syncDefaultFolder: String
+        get() = syncAppRepository.saveLocation.value
+
     val filterState = FilterState()
     val failedDownloads = downloadSystem.downloadErrorsFlow
 
@@ -223,10 +239,11 @@ abstract class BaseHomeComponent(
     fun newSelection(
         ids: List<Long>,
     ) {
-        _selectionList.update { ids }
+        _selectionList.update { ids.filter { it >= 0 } }
     }
 
     fun onItemSelectionChange(id: Long, checked: Boolean) {
+        if (id < 0) return
         _selectionList.update { lastSelection ->
             if (checked) {
                 if (!lastSelection.contains(id)) {
@@ -310,7 +327,57 @@ abstract class BaseHomeComponent(
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
 
+    private val remoteRows = kotlinx.coroutines.flow.combine(
+        downloadSyncService.listRevision,
+        downloadSystem.downloadMonitor.downloadListFlow
+            .map { rows -> rows.map { it.id to it.dateAdded }.toSet() }
+            .distinctUntilChanged(),
+    ) { _, _ ->
+        try {
+            downloadSyncService.remoteRows()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Corrupt sync storage must not break the local download list.
+            System.err.println("Unable to load synced rows: ${e.javaClass.simpleName}")
+            emptyList()
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    val displayDownloadList = combine(
+        downloadList,
+        remoteRows,
+        snapshotFlow { filterState.textToSearch },
+        snapshotFlow { filterState.typeCategoryFilter },
+        snapshotFlow { filterState.statusFilter },
+        snapshotFlow { filterState.queueFilter },
+    ) { local, remote, search, category, status, queue ->
+        local + if (category != null || queue != null) emptyList() else remote.filter {
+            val statusAccepted = when (status) {
+                DefinedStatusCategories.Finished -> it.record.isCompleted
+                DefinedStatusCategories.Unfinished -> !it.record.isCompleted
+                else -> true
+            }
+            statusAccepted && (it.name.contains(search, true) || it.record.deviceName.contains(search, true))
+        }
+    }.withResumedLifecycle().stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    private val _selectedSyncedRow = MutableStateFlow<SyncedDownloadItemState?>(null)
+    val selectedSyncedRow = _selectedSyncedRow.asStateFlow()
+    fun openSyncedRow(row: SyncedDownloadItemState) {
+        clearSelection()
+        _selectedSyncedRow.value = row
+    }
+    fun closeSyncedRow() { _selectedSyncedRow.value = null }
+
     init {
+        remoteRows.onEach { rows ->
+            val selected = _selectedSyncedRow.value
+            if (selected != null) {
+                // The row may disappear when a binding is saved; let the detail operation finish before dismissing.
+                rows.firstOrNull { it.id == selected.id }?.let { _selectedSyncedRow.value = it }
+            }
+        }.launchIn(scope)
         downloadList.onEach { downloads ->
             _selectionList.value = selectionList.value.filter { previouslySelectedItem ->
                 downloads.any { it.id == previouslySelectedItem }

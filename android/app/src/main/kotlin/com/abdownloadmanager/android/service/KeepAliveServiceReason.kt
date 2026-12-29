@@ -46,6 +46,11 @@ sealed interface KeepAliveServiceReason {
         }
     }
 
+    data object TrustedHistorySync : KeepAliveServiceReason {
+        override fun getKeyChanges() = Unit
+        override fun getReasonString(): String = ir.amirab.util.compose.resources.MyStringResource("unified_ui_" + "Automatic history sync".hashCode().toUInt().toString(16)).asStringSource().getString()
+    }
+
     data object AppIsInForeground : KeepAliveServiceReason {
         override fun getKeyChanges() = Unit
 

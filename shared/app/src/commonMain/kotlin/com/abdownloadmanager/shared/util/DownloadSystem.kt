@@ -54,6 +54,10 @@ class DownloadSystem(
     private val failedDownloadErrorStorage: IFailedDownloadErrorStorage,
     private val foldersRegistry: DownloadFoldersRegistry,
 ) {
+    val downloadSyncService by lazy {
+        DownloadSyncService(this)
+    }
+
     private val booted = suspendGuardedEntry()
 
     val downloadEvents = downloadManager.listOfJobsEvents

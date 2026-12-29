@@ -22,6 +22,7 @@ plugins {
 
 
 dependencies {
+    implementation("org.jmdns:jmdns:3.5.10")
     implementation(libs.decompose)
     implementation(libs.decompose.jbCompose)
 

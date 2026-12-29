@@ -243,6 +243,15 @@ class HomeComponent(
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
+    val sortedDisplayDownloadList = combine(
+        displayDownloadList, selectedSort, snapshotFlow { filterMode.value },
+    ) { list, sortBy, mode ->
+        when (mode) {
+            is FilterMode.Status -> sortBy.sorted(list)
+            is FilterMode.Queue -> mode.queue.queueItems.mapNotNull { id -> list.find { it.id == id } }
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+
     fun onRequestSelectInside() {
         SelectionUtil.toggleSelectInside(
             selectionList = selectionList.value,

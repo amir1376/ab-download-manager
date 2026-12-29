@@ -29,6 +29,9 @@ import com.abdownloadmanager.shared.util.ui.widget.MyIcon
 import ir.amirab.downloader.downloaditem.DownloadJobStatus
 import ir.amirab.downloader.monitor.CompletedDownloadItemState
 import ir.amirab.downloader.monitor.IDownloadItemState
+import ir.amirab.downloader.monitor.SyncedDownloadItemState
+import com.abdownloadmanager.shared.pages.home.syncLabel
+import com.abdownloadmanager.shared.pages.home.syncedStatusLabel
 import ir.amirab.downloader.monitor.ProcessingDownloadItemState
 import ir.amirab.downloader.utils.ExceptionUtils
 import ir.amirab.util.compose.resources.MyStringResource
@@ -102,7 +105,7 @@ fun NameCell(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                category?.name ?: myStringResource(Res.string.general), maxLines = 1, fontSize = myTextSizes.xs,
+                if (itemState is SyncedDownloadItemState) "${itemState.record.deviceName} · ${syncLabel(if (itemState.entry.task != null) "Remote task" else "History only")}" else category?.name ?: myStringResource(Res.string.general), maxLines = 1, fontSize = myTextSizes.xs,
                 color = LocalContentColor.current / 50
             )
         }
@@ -241,6 +244,7 @@ fun StatusCell(
     errorReason: DownloadErrorReason?,
 ) {
     when (itemState) {
+        is SyncedDownloadItemState -> SimpleStatus(syncedStatusLabel(itemState.record.status), myColors.onBackground)
         is ProcessingDownloadItemState -> {
             when (val status = itemState.status) {
                 is DownloadJobStatus.Canceled -> {

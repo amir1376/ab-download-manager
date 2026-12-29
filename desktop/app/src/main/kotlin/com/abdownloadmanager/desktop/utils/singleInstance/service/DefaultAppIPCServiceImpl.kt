@@ -9,6 +9,7 @@ import com.abdownloadmanager.integration.model.NewDownloadTask
 import ir.amirab.downloader.downloaditem.contexts.RemovedBy
 import ir.amirab.downloader.downloaditem.contexts.User
 import ir.amirab.downloader.monitor.CompletedDownloadItemState
+import ir.amirab.downloader.monitor.SyncedDownloadItemState
 import ir.amirab.downloader.monitor.ProcessingDownloadItemState
 import ir.amirab.downloader.monitor.statusOrFinished
 import kotlinx.coroutines.flow.Flow
@@ -91,6 +92,7 @@ class DefaultAppIPCServiceImpl : IDefaultAppIPCService, KoinComponent {
                             ),
                             percent = when (it) {
                                 is ProcessingDownloadItemState -> it.percent
+                                is SyncedDownloadItemState -> null
                                 is CompletedDownloadItemState -> 100
                             }
                         )
