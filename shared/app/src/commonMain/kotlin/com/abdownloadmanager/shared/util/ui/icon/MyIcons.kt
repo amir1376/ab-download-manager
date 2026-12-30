@@ -7,6 +7,10 @@ import ir.amirab.util.compose.IconSource
 
 object MyIcons : BaseMyColors() {
     override val appIcon = ABDMIcons.AppIcon.asIconSource("appIcon", false)
+    override val appIconMonochromeDark = ABDMIcons.AppIconMonochromeDark.asIconSource("appIconMonochromeDark", false)
+    override val appIconMonochromeDarkSoft = ABDMIcons.AppIconMonochromeDarkSoft.asIconSource("appIconMonochromeDarkSoft", false)
+    override val appIconMonochromeLight = ABDMIcons.AppIconMonochromeLight.asIconSource("appIconMonochromeLight", false)
+    override val appIconMonochromeLightSoft = ABDMIcons.AppIconMonochromeLightSoft.asIconSource("appIconMonochromeLightSoft", false)
 
     override val settings = ABDMIcons.Settings.asIconSource("settings")
     override val flag = ABDMIcons.Flag.asIconSource("flag")

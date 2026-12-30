@@ -7,6 +7,8 @@ import com.abdownloadmanager.desktop.utils.renderapi.CustomRenderApi
 import com.abdownloadmanager.desktop.utils.renderapi.RenderApi
 import com.abdownloadmanager.resources.Res
 import com.abdownloadmanager.shared.repository.BaseAppRepository
+import com.abdownloadmanager.shared.storage.appsettings.TrayIconStyle
+import com.abdownloadmanager.shared.storage.appsettings.asStringSource
 import com.abdownloadmanager.shared.ui.configurable.Configurable
 import com.abdownloadmanager.shared.ui.configurable.item.BooleanConfigurable
 import com.abdownloadmanager.shared.ui.configurable.item.ClickableConfigurable
@@ -53,6 +55,18 @@ object DesktopSettings {
             backedBy = appSettings.useSystemTray,
             describe = {
                 it.asToggledStringSource()
+            },
+        )
+    }
+
+    fun trayIconStyle(appSettings: AppSettingsStorage): EnumConfigurable<TrayIconStyle> {
+        return EnumConfigurable(
+            title = Res.string.settings_tray_icon_style.asStringSource(),
+            description = Res.string.settings_tray_icon_style_description.asStringSource(),
+            backedBy = appSettings.trayIconStyle,
+            possibleValues = TrayIconStyle.entries,
+            itemTitle = {
+                it.asStringSource()
             },
         )
     }

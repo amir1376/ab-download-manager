@@ -4,6 +4,10 @@ import ir.amirab.util.compose.IconSource
 
 interface IMyIcons {
     val appIcon: IconSource
+    val appIconMonochromeDark: IconSource
+    val appIconMonochromeDarkSoft: IconSource
+    val appIconMonochromeLight: IconSource
+    val appIconMonochromeLightSoft: IconSource
 
     val settings: IconSource
     val flag: IconSource

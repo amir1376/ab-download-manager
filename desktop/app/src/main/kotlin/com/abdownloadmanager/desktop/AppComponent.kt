@@ -124,6 +124,7 @@ class AppComponent(
     val updaterManager: UpdateManager by inject()
     val extraDownloadSettingStorage: ExtraDownloadSettingsStorage<DesktopExtraDownloadItemSettings> by inject()
     val useSystemTray = appSettings.useSystemTray
+    val trayIconStyle = appSettings.trayIconStyle
     val json: Json by inject()
     fun openHome() {
         scope.launch {

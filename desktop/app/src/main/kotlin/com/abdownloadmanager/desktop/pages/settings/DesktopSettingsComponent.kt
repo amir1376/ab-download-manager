@@ -94,7 +94,13 @@ class DesktopSettingsComponent(
                     ConfigurableGroup(
                         nestedConfigurable = listOf(
                             CommonSettings.autoStartConfig(appSettings),
-                            DesktopSettings.useSystemTray(appSettings),
+                        )
+                    ),
+                    ConfigurableGroup(
+                        mainConfigurable = DesktopSettings.useSystemTray(appSettings),
+                        nestedVisible = appSettings.useSystemTray,
+                        nestedConfigurable = listOf(
+                            DesktopSettings.trayIconStyle(appSettings),
                         )
                     ),
                     ConfigurableGroup(

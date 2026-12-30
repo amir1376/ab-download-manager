@@ -41,6 +41,7 @@ import com.abdownloadmanager.desktop.utils.AppInfo
 import com.abdownloadmanager.desktop.utils.GlobalAppExceptionHandler
 import com.abdownloadmanager.desktop.utils.ProvideGlobalExceptionHandler
 import com.abdownloadmanager.desktop.utils.isInDebugMode
+import com.abdownloadmanager.shared.storage.appsettings.TrayIconStyle
 import com.abdownloadmanager.shared.ui.ProvideCommonSettings
 import com.abdownloadmanager.shared.ui.ProvideSizeUnits
 import com.abdownloadmanager.shared.ui.configurable.ConfigurableRendererRegistry
@@ -58,6 +59,7 @@ import ir.amirab.util.compose.localizationmanager.LanguageManager
 import ir.amirab.util.desktop.PlatformDockToggler
 import ir.amirab.util.desktop.mac.event.MacEventHandler
 import ir.amirab.util.platform.Platform
+import ir.amirab.util.platform.asDesktop
 import ir.amirab.util.platform.isMac
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -226,11 +228,20 @@ private fun SystemTray(
                 +requestExitAction
             }
         }
+        val trayIconStyle by component.trayIconStyle.collectAsState()
+        val trayIcon = when (trayIconStyle) {
+            TrayIconStyle.Default -> MyIcons.appIcon
+            TrayIconStyle.MonochromeDark -> MyIcons.appIconMonochromeDark
+            TrayIconStyle.MonochromeDarkSoft -> MyIcons.appIconMonochromeDarkSoft
+            TrayIconStyle.MonochromeLight -> MyIcons.appIconMonochromeLight
+            TrayIconStyle.MonochromeLightSoft -> MyIcons.appIconMonochromeLightSoft
+        }
         Tray(
-            icon = MyIcons.appIcon,
+            icon = trayIcon,
             tooltip = AppInfo.displayName,
             primaryAction = { showDownloadList.onClick() },
             menu = menu,
+            usePlatformMonochrome = trayIconStyle == TrayIconStyle.Default && Platform.asDesktop() == Platform.Desktop.MacOS,
         )
     } else {
         LaunchedEffect(Unit) { PlatformDockToggler.show() }
