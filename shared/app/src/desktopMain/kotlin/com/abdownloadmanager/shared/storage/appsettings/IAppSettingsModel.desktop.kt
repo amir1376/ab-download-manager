@@ -3,6 +3,7 @@ package com.abdownloadmanager.shared.storage.appsettings
 import arrow.optics.optics
 import com.abdownloadmanager.shared.storage.SpeedLimitMode
 import com.abdownloadmanager.shared.storage.SupportedSizeUnits
+import com.abdownloadmanager.shared.util.schemakt.enum
 import io.github.amir1376.schemakt.S
 import io.github.amir1376.schemakt.schema.composite.TypeSafeObjectSchema
 import io.github.amir1376.schemakt.schema.composite.typeSafeObject
@@ -57,6 +58,7 @@ data class AppSettingsModel(
     val mergeTopBarWithTitleBar: Boolean,
     val useNativeMenuBar: Boolean,
     val useSystemTray: Boolean,
+    val trayIconStyle: TrayIconStyle,
 ) : IAppSettingsModel {
     companion object {
     }
@@ -69,6 +71,8 @@ val DesktopSettingsSchema = S.typeSafeObject(
             .catch(PlatformDefaultSettings.mergeTopBarWithTitleBar)
         prop(AppSettingsModel::useNativeMenuBar) bind S.boolean().catch(PlatformDefaultSettings.useNativeMenuBar)
         prop(AppSettingsModel::useSystemTray) bind S.boolean().catch(PlatformDefaultSettings.useSystemTray)
+        prop(AppSettingsModel::trayIconStyle) bind S.enum<TrayIconStyle>()
+            .catch(PlatformDefaultSettings.trayIconStyle)
     },
     factory = {
         PlatformAppSettingsModel(
@@ -115,6 +119,7 @@ val DesktopSettingsSchema = S.typeSafeObject(
             mergeTopBarWithTitleBar = it[AppSettingsModel::mergeTopBarWithTitleBar],
             useNativeMenuBar = it[AppSettingsModel::useNativeMenuBar],
             useSystemTray = it[AppSettingsModel::useSystemTray],
+            trayIconStyle = it[AppSettingsModel::trayIconStyle],
         )
     }
 ).asSettingsSchema()

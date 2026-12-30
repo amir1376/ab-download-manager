@@ -16,19 +16,15 @@ fun Tray(
     icon: IconSource,
     tooltip: String,
     primaryAction: () -> Unit,
-    menu: List<MenuItem>
+    menu: List<MenuItem>,
+    usePlatformMonochrome: Boolean = Platform.asDesktop() == Platform.Desktop.MacOS,
 ) {
     val menuContent: @Composable ComposableTrayMenuScope.() -> Unit = {
         MenuContent(menu)
     }
-    val shouldBeMonochrome = when (Platform.asDesktop()) {
-        Platform.Desktop.MacOS -> true
-        Platform.Desktop.Linux -> false
-        Platform.Desktop.Windows -> false
-    }
-    if (shouldBeMonochrome && icon is IconSource.VectorIconSource) {
+    if (usePlatformMonochrome && icon is IconSource.VectorIconSource) {
         // for tray icon the library automatically converts the ImageVector to monochrome
-        // we want this behavior only for macOS
+        // we want this behavior only for macOS when using the default tray icon style
         Tray(
             icon = icon.value,
             tooltip = tooltip,
