@@ -389,7 +389,7 @@ fun CustomWindow(
         WindowDecoration.SystemDefault
     } else {
         //we decorate window and add our custom layout
-        WindowDecoration.Undecorated()
+        WindowDecoration.Undecorated(resizerThickness = 4.dp)
     }
     Window(
         state = state,
