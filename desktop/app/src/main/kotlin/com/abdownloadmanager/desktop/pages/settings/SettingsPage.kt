@@ -21,13 +21,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.abdownloadmanager.shared.ui.configurable.RenderConfigurableGroup
 import com.abdownloadmanager.shared.util.div
+import com.abdownloadmanager.shared.util.ui.LocalMultiplatformScrollbarStyle
 import com.abdownloadmanager.shared.util.ui.MultiplatformVerticalScrollbar
 import com.abdownloadmanager.shared.util.ui.needScroll
 import com.abdownloadmanager.shared.util.ui.theme.myShapes
@@ -185,14 +194,17 @@ fun SettingsPage(
             AnimatedContent(currentConfigurables) { configurableGroups ->
                 val scrollState = rememberScrollState()
                 val scrollbarAdapter = rememberScrollbarAdapter(scrollState)
+                val needScroll = scrollbarAdapter.needScroll()
                 Row {
                     Column(
                         Modifier
                             .weight(1f)
                             .verticalScroll(scrollState)
                             .padding(
-                                horizontal = 8.dp,
-                                vertical = 8.dp
+                                start = 8.dp,
+                                end = if (needScroll) 0.dp else 8.dp,
+                                top = 8.dp,
+                                bottom = 8.dp,
                             ),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
@@ -207,18 +219,63 @@ fun SettingsPage(
                             )
                         }
                     }
-                    if (scrollbarAdapter.needScroll()) {
+                    if (needScroll) {
+                        val scrollbarStyle = LocalMultiplatformScrollbarStyle.current
+                        val expandedScrollbarStyle = remember(scrollbarStyle) {
+                            scrollbarStyle.copy(
+                                thickness = 10.dp,
+                                thumbStyle = scrollbarStyle.thumbStyle.copy(
+                                    shape = EndAlignedThumbShape(
+                                        visualWidth = scrollbarStyle.thickness,
+                                        endInset = 0.dp,
+                                        cornerRadius = 4.dp,
+                                    )
+                                )
+                            )
+                        }
                         MultiplatformVerticalScrollbar(
                             adapter = scrollbarAdapter,
+                            style = expandedScrollbarStyle,
                             modifier = Modifier
                                 .padding(vertical = 8.dp)
-                                .padding(end = 2.dp),
+                                .padding(end = 4.dp),
                         )
                     }
                 }
             }
 
         }
+    }
+}
+
+/**
+ * Draws a rounded pill of [visualWidth] aligned near the end of a wider scrollbar hit box,
+ * so the extra hit area extends inward between the content and the thumb.
+ */
+private class EndAlignedThumbShape(
+    private val visualWidth: Dp,
+    private val endInset: Dp,
+    private val cornerRadius: Dp,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val visualWidthPx = with(density) { visualWidth.toPx() }.coerceAtMost(size.width)
+        val endInsetPx = with(density) { endInset.toPx() }.coerceAtMost((size.width - visualWidthPx).coerceAtLeast(0f))
+        val right = size.width - endInsetPx
+        val left = (right - visualWidthPx).coerceAtLeast(0f)
+        val radiusPx = with(density) { cornerRadius.toPx() }
+        return Outline.Rounded(
+            RoundRect(
+                left = left,
+                top = 0f,
+                right = right,
+                bottom = size.height,
+                cornerRadius = CornerRadius(radiusPx, radiusPx),
+            )
+        )
     }
 }
 
