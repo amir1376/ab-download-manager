@@ -7,7 +7,10 @@ package ir.amirab.downloader.exception
 class DownloadIsInUnstableStateException(
     cause: Throwable
 ) : DownloadValidationException(
-    "The download is in unstable state",
+    cause.localizedMessage
+        ?.takeIf { it.isNotBlank() }
+        ?.let { "The download is in unstable state: $it" }
+        ?: "The download is in unstable state",
     cause,
 ) {
     override fun isCritical(): Boolean {

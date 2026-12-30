@@ -3,6 +3,7 @@ package ir.amirab.downloader.part
 import ir.amirab.downloader.anntation.HeavyCall
 import ir.amirab.downloader.connection.Connection
 import ir.amirab.downloader.destination.DestWriter
+import ir.amirab.downloader.exception.DestinationWriteException
 import ir.amirab.downloader.exception.DownloadValidationException
 import ir.amirab.downloader.exception.PartTooManyErrorException
 import ir.amirab.downloader.utils.ExceptionUtils
@@ -215,7 +216,14 @@ abstract class PartDownloader<
                     // connection automatically closes the source
                     val connectionStream = it.source
                     getDestWriter().use { writer ->
-                        copyDataSync(connectionStream, writer)
+                        try {
+                            copyDataSync(connectionStream, writer)
+                        } catch (e: Exception) {
+                            if (e !is DestinationWriteException) {
+                                flushDestWriterIgnoringInterrupt(writer)
+                            }
+                            throw e
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -247,6 +255,17 @@ abstract class PartDownloader<
         _statusFlow.value = partDownloadStatus
     }
 
+    private fun flushDestWriterIgnoringInterrupt(destWriter: DestWriter) {
+        val wasInterrupted = Thread.interrupted()
+        try {
+            destWriter.flushBuffer()
+        } finally {
+            if (wasInterrupted) {
+                Thread.currentThread().interrupt()
+            }
+        }
+    }
+
     @HeavyCall
     private fun copyDataSync(source: Source, destWriter: DestWriter) {
 //        println("copying range to file --- ${part.current}-${part.to}")
@@ -256,6 +275,7 @@ abstract class PartDownloader<
         val bufferSize = DEFAULT_BUFFER_SIZE.toLong()
         while (true) {
             if (stop || Thread.currentThread().isInterrupted) {
+                flushDestWriterIgnoringInterrupt(destWriter)
                 onCanceled(kotlinx.coroutines.CancellationException())
                 break
             }
@@ -275,6 +295,7 @@ abstract class PartDownloader<
 //                """.trimIndent()
 //            }
             if (howMuchICanReadAllowed <= 0) {
+                flushDestWriterIgnoringInterrupt(destWriter)
                 if (part.isCompleted) {
                     onFinish()
                 } else {
@@ -287,6 +308,7 @@ abstract class PartDownloader<
 //                "read count $readCount is bigger than homMuchReadFromBuffer $homMuchReadFromBuffer"
 //            }
             if (readCount == -1L) {
+                flushDestWriterIgnoringInterrupt(destWriter)
                 onFinish()
                 break
             }

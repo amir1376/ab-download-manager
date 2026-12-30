@@ -17,14 +17,32 @@ class ABDMFileHandle(
     var ruined = false
         private set
 
+    @Volatile
+    var ruinedCause: Throwable? = null
+        private set
+
     private fun markRuined(throwable: Throwable) {
+        if (ruinedCause == null) {
+            ruinedCause = throwable
+        }
         ruined = true
     }
 
     fun flushOrThrowIfRuined() {
         try {
             if (ruined) {
-                throw SyncFailedException("the sink ruined while writing")
+                val cause = ruinedCause
+                val detail = cause?.localizedMessage?.takeIf { it.isNotBlank() }
+                val message = if (detail != null) {
+                    "the sink ruined while writing: $detail"
+                } else {
+                    "the sink ruined while writing"
+                }
+                throw SyncFailedException(message).apply {
+                    if (cause != null) {
+                        initCause(cause)
+                    }
+                }
             }
             delegate.flush()
         } catch (e: Exception) {
@@ -43,6 +61,20 @@ class ABDMFileHandle(
 
     fun size() = delegate.size()
     fun resize(size: Long) = delegate.resize(size)
+
+    fun write(
+        fileOffset: Long,
+        array: ByteArray,
+        arrayOffset: Int = 0,
+        byteCount: Int = array.size - arrayOffset,
+    ) {
+        try {
+            delegate.write(fileOffset, array, arrayOffset, byteCount)
+        } catch (t: Throwable) {
+            markRuined(t)
+            throw t
+        }
+    }
 
     fun sink(offset: Long): Sink {
         return RuinAwareSink(

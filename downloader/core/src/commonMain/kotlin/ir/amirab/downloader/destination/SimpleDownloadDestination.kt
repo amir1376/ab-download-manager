@@ -2,6 +2,7 @@ package ir.amirab.downloader.destination
 
 import ir.amirab.downloader.anntation.HeavyCall
 import ir.amirab.downloader.part.DownloadPart
+import ir.amirab.downloader.part.RangedPart
 import ir.amirab.downloader.utils.EmptyFileCreator
 import ir.amirab.util.tryAtomicMove
 import okio.FileSystem
@@ -13,6 +14,7 @@ class SimpleDownloadDestination(
     val appendExtensionToIncompleteDownloads: Boolean,
     val downloadId: Long,
     private val emptyFileCreator: EmptyFileCreator,
+    private val requestedConnectionCountProvider: () -> Int = { 1 },
 ) : DownloadDestination(
     outputFile = file,
 ) {
@@ -100,15 +102,54 @@ class SimpleDownloadDestination(
         val returned = returnIfAlreadyHaveWriter(part.getID())
         returned?.let { return it }
         val writer = DestWriter(
-            part.getID(),
-            outFile,
-            part.current,
-            fileHandle,
+            id = part.getID(),
+            file = outFile,
+            seekPos = part.current,
+            writer = fileHandle,
+            writeBufferSize = computeWriteBufferSize(part),
         )
         synchronized(this) {
             fileParts.add(writer)
         }
         return writer
+    }
+
+    fun getWrittenPosition(part: DownloadPart): Long? {
+        return returnIfAlreadyHaveWriter(part.getID())?.writtenPos
+    }
+
+    private fun computeWriteBufferSize(part: DownloadPart): Int {
+        if (outputSize <= 0L) {
+            return UNKNOWN_SIZE_WRITE_BUFFER_BYTES.toInt()
+        }
+        val maxHeap = Runtime.getRuntime().maxMemory()
+        val totalBufferBudget = if (maxHeap > 0L && maxHeap != Long.MAX_VALUE) {
+            (maxHeap / 16L).coerceIn(MIN_TOTAL_WRITE_BUFFER_BYTES, MAX_TOTAL_WRITE_BUFFER_BYTES)
+        } else {
+            DEFAULT_TOTAL_WRITE_BUFFER_BYTES
+        }
+        val activeOrRequested = maxOf(
+            requestedConnectionCountProvider(),
+            synchronized(this) { fileParts.size + 1 },
+            1,
+        )
+        var perPart = (totalBufferBudget / activeOrRequested)
+            .coerceIn(MIN_PART_WRITE_BUFFER_BYTES, MAX_PART_WRITE_BUFFER_BYTES)
+
+        val remainingHint = (part as? RangedPart)?.remainingLength ?: outputSize
+        if (remainingHint > 0L) {
+            perPart = minOf(perPart, remainingHint)
+        }
+        return perPart.toInt().coerceAtLeast(DEFAULT_BUFFER_SIZE)
+    }
+
+    companion object {
+        private const val UNKNOWN_SIZE_WRITE_BUFFER_BYTES: Long = 256L * 1024
+        private const val MIN_PART_WRITE_BUFFER_BYTES: Long = 512L * 1024
+        private const val MAX_PART_WRITE_BUFFER_BYTES: Long = 4L * 1024 * 1024
+        private const val MIN_TOTAL_WRITE_BUFFER_BYTES: Long = 16L * 1024 * 1024
+        private const val DEFAULT_TOTAL_WRITE_BUFFER_BYTES: Long = 64L * 1024 * 1024
+        private const val MAX_TOTAL_WRITE_BUFFER_BYTES: Long = 128L * 1024 * 1024
     }
 
     override fun flush() {
