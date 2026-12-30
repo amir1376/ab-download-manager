@@ -71,7 +71,8 @@ class HttpDownloadJob(
             file = outFile,
             emptyFileCreator = downloadManager.emptyFileCreator,
             appendExtensionToIncompleteDownloads = downloadManager.settings.appendExtensionToIncompleteDownloads,
-            downloadId = id
+            downloadId = id,
+            requestedConnectionCountProvider = ::getRequestedPartitionCount,
         )
     }
 
@@ -747,7 +748,12 @@ class HttpDownloadJob(
 
     private suspend fun saveParts() {
         partLock.withLock {
-            val copy = getParts().map { it.copy() }
+            val copy = getParts().map { part ->
+                val persistedCurrent = destination.getWrittenPosition(part)
+                    ?.coerceIn(part.from, part.current)
+                    ?: part.current
+                part.copy(current = persistedCurrent)
+            }
             if (lastSavedParts != copy) {
                 destination.flush()
                 partListDb.setParts(id, RangedParts(copy))

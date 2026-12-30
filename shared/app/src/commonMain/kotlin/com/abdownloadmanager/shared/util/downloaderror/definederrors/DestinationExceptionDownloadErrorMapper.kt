@@ -4,13 +4,15 @@ import com.abdownloadmanager.resources.Res
 import com.abdownloadmanager.shared.util.downloaderror.DownloadErrorMapper
 import com.abdownloadmanager.shared.util.downloaderror.DownloadErrorMapper.Companion.createErrorReason
 import com.abdownloadmanager.shared.util.downloaderror.DownloadErrorReason
+import ir.amirab.downloader.exception.DestinationWriteException
 import ir.amirab.downloader.exception.PrepareDestinationFailedException
 import ir.amirab.util.compose.asStringSource
 import ir.amirab.util.compose.asStringSourceWithARgs
 
 object DestinationExceptionDownloadErrorMapper : DownloadErrorMapper {
     override fun accept(throwable: Throwable): Boolean {
-        return (throwable is PrepareDestinationFailedException)
+        return throwable is PrepareDestinationFailedException ||
+            throwable is DestinationWriteException
     }
 
     override fun getReason(throwable: Throwable): DownloadErrorReason {
