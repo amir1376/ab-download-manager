@@ -20,6 +20,7 @@ arrow = "2.3.0.1"
 datastore = "1.3.0"
 aboutLibraries = "15.3.0"
 jna = "5.19.1"
+rhino = "1.9.3"
 dbus-java = "5.2.2"
 datetime = "0.8.0"
 fileKit = "0.17.1"
@@ -104,6 +105,7 @@ jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
 
 aboutLibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutLibraries" }
 
+rhino = { module = "org.mozilla:rhino", version.ref = "rhino" }
 jna-core = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 jna-platform = { module = "net.java.dev.jna:jna-platform", version.ref = "jna" }
 

@@ -14,6 +14,7 @@ import com.abdownloadmanager.desktop.pages.poweractionalert.PowerActionComponent
 import com.abdownloadmanager.desktop.pages.queue.QueuesComponent
 import com.abdownloadmanager.desktop.pages.settings.DesktopSettingsComponent
 import com.abdownloadmanager.desktop.pages.singleDownloadPage.DesktopSingleDownloadComponent
+import com.abdownloadmanager.desktop.plugin.PluginSettings
 import com.abdownloadmanager.desktop.repository.AppRepository
 import com.abdownloadmanager.desktop.storage.AppSettingsStorage
 import com.abdownloadmanager.desktop.storage.DesktopExtraDownloadItemSettings
@@ -583,6 +584,7 @@ class AppComponent(
     }
 
     init {
+        PluginSettings.attach(this)
         downloadSystem
             .downloadEvents
             .onEach {
@@ -845,6 +847,7 @@ class AppComponent(
         importOptions: ImportOptions,
     ) {
         scope.launch {
+            val links = PluginSettings.expand(this@AppComponent, links, importOptions)
             //remove duplicates
             val addDownloadCredentialsProps = links.distinctBy {
                 it.credentials
