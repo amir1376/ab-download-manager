@@ -66,6 +66,7 @@ dependencies {
 
     // cli
     implementation(libs.clikit)
+    implementation(libs.rhino)
 
     implementation(project(":downloader:core"))
     implementation(project(":downloader:monitor"))

@@ -8,6 +8,7 @@ import com.abdownloadmanager.desktop.storage.AppSettingsStorage
 import com.abdownloadmanager.desktop.storage.PageStatesStorage
 import com.abdownloadmanager.desktop.utils.renderapi.CustomRenderApi
 import com.abdownloadmanager.desktop.deeplink.DeepLinkRegistration
+import com.abdownloadmanager.desktop.plugin.PluginSettings
 import com.abdownloadmanager.resources.Res
 import com.abdownloadmanager.shared.pagemanager.PerHostSettingsPageManager
 import com.abdownloadmanager.shared.settings.BaseSettingsComponent
@@ -42,6 +43,8 @@ sealed class SettingSection(
 
     data object BrowserIntegration :
         SettingSection(MyIcons.earth, Res.string.browser_integration.asStringSource())
+
+    data object Plugins : SettingSection(MyIcons.link, Res.string.plugins.asStringSource())
 }
 
 interface SettingSectionGetter {
@@ -159,6 +162,8 @@ class DesktopSettingsComponent(
                     )
                 )
 
+                Plugins -> PluginSettings.groups()
+
                 DownloadEngine -> listOf(
                     ConfigurableGroup(
                         nestedConfigurable = listOf(
@@ -236,6 +241,7 @@ class DesktopSettingsComponent(
         DownloadEngine,
         Network,
         BrowserIntegration,
+        Plugins,
     )
     private val _currentPage: MutableStateFlow<SettingSection> = MutableStateFlow(Appearance)
     val currentPage: StateFlow<SettingSection> = _currentPage.asStateFlow()

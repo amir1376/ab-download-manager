@@ -119,6 +119,9 @@ import com.abdownloadmanager.shared.util.systemusage.SystemUsageMonitor
 import com.abdownloadmanager.shared.util.systemusage.platformSystemUsageMonitor
 import com.arkivanov.essenty.lifecycle.Lifecycle
 import ir.amirab.downloader.DownloaderRegistry
+import com.abdownloadmanager.desktop.plugin.pluginErrors
+import com.abdownloadmanager.desktop.plugin.pluginHttpDownloaderClient
+import com.abdownloadmanager.desktop.plugin.pluginModule
 import ir.amirab.downloader.connection.UserAgentProvider
 import ir.amirab.downloader.connection.proxy.AutoConfigurableProxyProvider
 import ir.amirab.downloader.connection.proxy.ProxyStrategyProvider
@@ -221,6 +224,7 @@ val downloaderModule = module {
             get(),
             get(),
         )
+            .let { pluginHttpDownloaderClient(it) }
     }
     single {
         val downloadSettings: DownloadSettings = get()
@@ -501,6 +505,7 @@ val appModule = module {
     includes(updaterModule)
     includes(startUpModule)
     includes(nativeMessagingModule)
+    includes(pluginModule)
 //    single {
 //        NetworkChecker(get())
 //    }
@@ -703,7 +708,7 @@ val appModule = module {
         )
     }
     single {
-        DownloadErrorMapperRegistryFactory().createRegistry()
+        pluginErrors(DownloadErrorMapperRegistryFactory().createRegistry())
     }
     single<IFailedDownloadErrorStorage> {
         FailedDownloadErrorStorageInMemory()

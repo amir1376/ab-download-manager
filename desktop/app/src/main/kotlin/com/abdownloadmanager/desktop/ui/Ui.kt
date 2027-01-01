@@ -33,6 +33,7 @@ import com.abdownloadmanager.desktop.pages.settings.FontManager
 import com.abdownloadmanager.desktop.pages.settings.SettingWindow
 import com.abdownloadmanager.desktop.pages.singleDownloadPage.ShowDownloadDialogs
 import com.abdownloadmanager.desktop.pages.updater.ShowUpdaterDialog
+import com.abdownloadmanager.desktop.plugin.PluginConfigurableRenderers
 import com.abdownloadmanager.desktop.ui.configurable.comon.CommonConfigurableRenderersForDesktop
 import com.abdownloadmanager.desktop.ui.configurable.platform.PlatformConfigurableRenderersForDesktop
 import com.abdownloadmanager.desktop.ui.widget.ShowMessageDialogs
@@ -154,6 +155,7 @@ private fun ProvideLocalProviders(
             listOf(
                 PlatformConfigurableRenderersForDesktop,
                 CommonConfigurableRenderersForDesktop,
+                PluginConfigurableRenderers,
             ).forEach {
                 it.getAllRenderers().forEach { (key, renderer) ->
                     this.register(key, renderer)
